@@ -79,6 +79,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)api;$(ProjectDir)src\Game;$(ProjectDir)src\Services;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -100,6 +101,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)api;$(ProjectDir)src\Game;$(ProjectDir)src\Services;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -119,6 +121,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)api;$(ProjectDir)src\Game;$(ProjectDir)src\Services;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -140,6 +143,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)api;$(ProjectDir)src\Game;$(ProjectDir)src\Services;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -151,13 +155,20 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="api\AchievementService.h" />
+    <ClInclude Include="api\ClassicMode.h" />
     <ClInclude Include="api\Enums.h" />
     <ClInclude Include="api\Factory.h" />
+    <ClInclude Include="api\Game.h" />
+    <ClInclude Include="api\GameModeRegistry.h" />
     <ClInclude Include="api\IAchievementService.h" />
     <ClInclude Include="api\IGame.h" />
     <ClInclude Include="api\IGameMode.h" />
     <ClInclude Include="api\IProgressService.h" />
     <ClInclude Include="api\ISkinService.h" />
+    <ClInclude Include="api\ProfileStore.h" />
+    <ClInclude Include="api\ProgressService.h" />
+    <ClInclude Include="api\SkinService.h" />
     <ClInclude Include="api\Types.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="pch.h" />
@@ -173,7 +184,15 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SnakeLogic.cpp" />
+    <ClCompile Include="src\Game\Achievement.cpp" />
     <ClCompile Include="src\Game\Board.cpp" />
+    <ClCompile Include="src\Game\ClassicMode.cpp" />
+    <ClCompile Include="src\Game\Factory.cpp" />
+    <ClCompile Include="src\Game\Game.cpp" />
+    <ClCompile Include="src\Game\GameModeRegistry.cpp" />
+    <ClCompile Include="src\Game\ProfileStore.cpp" />
+    <ClCompile Include="src\Game\ProgressService.cpp" />
+    <ClCompile Include="src\Game\SkinService.cpp" />
     <ClCompile Include="src\Game\Snake.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

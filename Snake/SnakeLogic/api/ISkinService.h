@@ -1,30 +1,24 @@
+
 #pragma once
 
-#include "ISkinService.h"
-#include "IProgressService.h"
-#include "ProfileStore.h"
+#include "Enums.h"
+#include "Types.h"
 
-#include <memory>
 #include <vector>
 
 namespace SnakeLogic
 {
-    class SkinService : public ISkinService
+    class ISkinService
     {
-    private:
-        std::shared_ptr<ProfileStore> profile;
-        std::shared_ptr<IProgressService> progress;
-
     public:
-        SkinService(
-            std::shared_ptr<ProfileStore> profile,
-            std::shared_ptr<IProgressService> progress
-        );
+        virtual ~ISkinService() = default;
 
-        std::vector<SkinInfo> getAvailableSkins() const override;
-        SkinId getEquippedSkin() const override;
+        virtual std::vector<SkinInfo> getAvailableSkins() const = 0;
 
-        bool unlockSkin(SkinId skin) override;
-        bool equipSkin(SkinId skin) override;
+        virtual SkinId getEquippedSkin() const = 0;
+
+        virtual bool unlockSkin(SkinId skin) = 0;
+
+        virtual bool equipSkin(SkinId skin) = 0;
     };
 }

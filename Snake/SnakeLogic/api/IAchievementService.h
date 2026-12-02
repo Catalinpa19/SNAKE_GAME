@@ -1,33 +1,37 @@
+
 #pragma once
 
-#include "IAchievementService.h"
-#include "ProfileStore.h"
+#include "Enums.h"
+#include "Types.h"
+#include "IGameObserver.h"
 
-#include <memory>
 #include <vector>
 
 namespace SnakeLogic
 {
-    class AchievementService : public IAchievementService
+    class IAchievementObserver
     {
-    private:
-        std::shared_ptr<ProfileStore> profile;
-        std::vector<IAchievementObserver*> observers;
-
-        void unlock(AchievementId achievement);
-
     public:
-        explicit AchievementService(
-            std::shared_ptr<ProfileStore> profile
-        );
+        virtual ~IAchievementObserver() = default;
 
-        std::vector<AchievementInfo> getAchievements() const override;
+        virtual void onAchievementUnlocked(
+            AchievementId achievement
+        ) = 0;
+    };
 
-        void addObserver(IAchievementObserver* observer) override;
-        void removeObserver(IAchievementObserver* observer) override;
+    class IAchievementService : public IGameObserver
+    {
+    public:
+        virtual ~IAchievementService() = default;
 
-        void onAppleEaten() override;
-        void onScoreChanged(int newScore) override;
-        void onGameOver(int finalScore) override;
+        virtual std::vector<AchievementInfo> getAchievements() const = 0;
+
+        virtual void addObserver(
+            IAchievementObserver* observer
+        ) = 0;
+
+        virtual void removeObserver(
+            IAchievementObserver* observer
+        ) = 0;
     };
 }

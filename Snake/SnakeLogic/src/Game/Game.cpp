@@ -1,4 +1,6 @@
 #include "Game.h"
+#include "IProgressService.h"
+#include "IAchievementService.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -124,7 +126,7 @@ namespace SnakeLogic
             board.getWidth(),
             board.getHeight()))
         {
-            finishGame();
+            finishGame(false);
             return;
         }
 
@@ -144,6 +146,13 @@ namespace SnakeLogic
 
             notifyAppleEaten();
             notifyScoreChanged();
+
+            if (isBoardFull())
+            {
+                apples.clear();
+                finishGame(true);
+                return;
+            }
 
             spawnApples();
         }
@@ -254,8 +263,27 @@ namespace SnakeLogic
         return std::find(apples.begin(), apples.end(), position) != apples.end();
     }
 
+    bool Game::isBoardFull() const
+    {
+        return snake.getBody().size() >= static_cast<std::size_t>(board.getWidth() * board.getHeight());
+    }
+
+    void Game::notifyGameWon()
+    {
+        for (IGameObserver* observer : observers)
+        {
+            observer->onGameWon(score);
+        }
+    }
+
     void Game::spawnApples()
     {
+        if (isBoardFull())
+        {
+            apples.clear();
+            return;
+        }
+
         const int targetAppleCount = std::max(0, settings.appleCount);
 
         std::vector<Position> occupiedPositions = snake.getBody();
@@ -267,6 +295,11 @@ namespace SnakeLogic
 
         while (static_cast<int>(apples.size()) < targetAppleCount)
         {
+            if (occupiedPositions.size() >= static_cast<std::size_t>(board.getWidth() * board.getHeight()))
+            {
+                break;
+            }
+
             const Position apple = gameMode->spawnApple(
                 occupiedPositions,
                 board.getWidth(),
@@ -291,7 +324,7 @@ namespace SnakeLogic
         }
     }
 
-    void Game::finishGame()
+    void Game::finishGame(bool won)
     {
         if (state == GameState::GameOver)
         {
@@ -299,6 +332,13 @@ namespace SnakeLogic
         }
 
         state = GameState::GameOver;
-        notifyGameOver();
+        if (won)
+        {
+            notifyGameWon();
+        }
+        else
+        {
+            notifyGameOver();
+        }
     }
 }

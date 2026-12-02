@@ -1,5 +1,6 @@
-
 #pragma once
+
+#include "Enums.h"
 
 namespace SnakeLogic
 {
@@ -8,10 +9,10 @@ namespace SnakeLogic
     public:
         virtual ~IGameObserver() = default;
 
-        virtual void onAppleEaten() = 0;
-
-        virtual void onScoreChanged(int newScore) = 0;
-
-        virtual void onGameOver(int finalScore) = 0;
+        virtual void onAppleEaten() {}
+        virtual void onScoreChanged(int newScore) {}
+        virtual void onGameOver(int finalScore) {}
+        virtual void onGameWon(int finalScore) {}
+        virtual void onAchievementUnlocked(Achievement achievement) {}
     };
 }

@@ -1,8 +1,7 @@
-
 #pragma once
 
-#include <string>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "Enums.h"
@@ -31,18 +30,25 @@ namespace SnakeLogic
 
     struct SkinInfo
     {
-        SkinId id;
+        ColorKind kind = ColorKind::Snake;
+        int color = 0;
         std::string name;
-        int price;
-        bool unlocked;
+        ColorSource source = ColorSource::Default;
+        int price = 0;
+        bool unlocked = false;
+        bool equipped = false;
     };
 
     struct AchievementInfo
     {
-        AchievementId id;
+        Achievement id;
         std::string name;
         std::string description;
-        bool unlocked;
+        bool unlocked = false;
+
+        ColorKind rewardKind = ColorKind::Snake;
+        int rewardColor = -1;
+        int rewardDrumsticks = 0;
     };
 
     struct GameSnapshot

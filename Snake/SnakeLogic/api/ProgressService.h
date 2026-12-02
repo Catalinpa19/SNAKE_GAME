@@ -20,6 +20,8 @@ namespace SnakeLogic
         int getApplesBalance() const override;
         int getApplesLifetime() const override;
         int getGamesPlayed() const override;
+        int getDeaths() const override;
+        int getWins() const override;
 
         int getHighScore(
             GameModeId mode,
@@ -37,5 +39,6 @@ namespace SnakeLogic
         void onAppleEaten() override;
         void onScoreChanged(int newScore) override;
         void onGameOver(int finalScore) override;
+        void onGameWon(int finalScore) override;
     };
 }

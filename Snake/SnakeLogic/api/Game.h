@@ -29,11 +29,13 @@ namespace SnakeLogic
         void notifyAppleEaten();
         void notifyScoreChanged();
         void notifyGameOver();
+        void notifyGameWon();
+        bool isBoardFull() const;
 
         Position getNextHeadPosition() const;
         bool isAppleAt(Position position) const;
         void spawnApples();
-        void finishGame();
+        void finishGame(bool won);
 
     public:
         Game(

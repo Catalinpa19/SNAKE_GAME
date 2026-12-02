@@ -1,7 +1,5 @@
-
 #pragma once
 
-#include "Enums.h"
 #include "Types.h"
 
 #include <vector>
@@ -14,11 +12,8 @@ namespace SnakeLogic
         virtual ~ISkinService() = default;
 
         virtual std::vector<SkinInfo> getAvailableSkins() const = 0;
-
-        virtual SkinId getEquippedSkin() const = 0;
-
-        virtual bool unlockSkin(SkinId skin) = 0;
-
-        virtual bool equipSkin(SkinId skin) = 0;
+        virtual int getEquippedColor(ColorKind kind) const = 0;
+        virtual bool unlockColor(ColorKind kind, int color) = 0;
+        virtual bool equipColor(ColorKind kind, int color) = 0;
     };
 }

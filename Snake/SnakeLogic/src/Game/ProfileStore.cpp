@@ -4,7 +4,6 @@
 #include <filesystem>
 #include <fstream>
 #include <regex>
-#include <string>
 #include <system_error>
 
 namespace SnakeLogic
@@ -57,6 +56,25 @@ namespace SnakeLogic
             return match[1].str();
         }
 
+        std::string readObject(
+            const std::string& json,
+            const std::string& key
+        )
+        {
+            const std::regex pattern(
+                "\"" + key + "\"\\s*:\\s*\\{([^}]*)\\}"
+            );
+
+            std::smatch match;
+
+            if (!std::regex_search(json, match, pattern))
+            {
+                return {};
+            }
+
+            return match[1].str();
+        }
+
         std::vector<int> readIntArray(const std::string& content)
         {
             std::vector<int> values;
@@ -84,29 +102,9 @@ namespace SnakeLogic
             return values;
         }
 
-        std::string readObject(
-            const std::string& json,
-            const std::string& key
-        )
-        {
-            const std::regex pattern(
-                "\"" + key + "\"\\s*:\\s*\\{([^}]*)\\}"
-            );
-
-            std::smatch match;
-
-            if (!std::regex_search(json, match, pattern))
-            {
-                return {};
-            }
-
-            return match[1].str();
-        }
-
         std::unordered_map<int, int> readIntMap(const std::string& content)
         {
             std::unordered_map<int, int> values;
-
             const std::regex pattern(
                 "\"([0-9]+)\"\\s*:\\s*(-?[0-9]+)"
             );
@@ -123,10 +121,8 @@ namespace SnakeLogic
             {
                 try
                 {
-                    const int key = std::stoi((*it)[1].str());
-                    const int value = std::stoi((*it)[2].str());
-
-                    values[key] = value;
+                    values[std::stoi((*it)[1].str())] =
+                        std::stoi((*it)[2].str());
                 }
                 catch (...)
                 {
@@ -136,16 +132,51 @@ namespace SnakeLogic
             return values;
         }
 
-        bool isValidSkin(int value)
+        void writeIntArray(
+            std::ofstream& output,
+            const std::vector<int>& values
+        )
         {
-            return value >= static_cast<int>(SkinId::Default) &&
-                value <= static_cast<int>(SkinId::Neon);
+            output << "[";
+
+            for (std::size_t i = 0; i < values.size(); ++i)
+            {
+                if (i > 0)
+                {
+                    output << ", ";
+                }
+
+                output << values[i];
+            }
+
+            output << "]";
         }
 
-        bool isValidAchievement(int value)
+        std::vector<int> uniqueValidColors(
+            const std::vector<int>& values,
+            ColorKind kind
+        )
         {
-            return value >= static_cast<int>(AchievementId::FirstApple) &&
-                value <= static_cast<int>(AchievementId::GamesPlayed10);
+            std::vector<int> result;
+
+            for (int value : values)
+            {
+                const int maxValue = kind == ColorKind::Snake
+                    ? static_cast<int>(SnakeColor::White)
+                    : static_cast<int>(MapColor::Bone);
+
+                if (value < 0 || value > maxValue)
+                {
+                    continue;
+                }
+
+                if (std::find(result.begin(), result.end(), value) == result.end())
+                {
+                    result.push_back(value);
+                }
+            }
+
+            return result;
         }
     }
 
@@ -153,6 +184,24 @@ namespace SnakeLogic
         : filePath(path)
     {
         load();
+    }
+
+    bool ProfileStore::isValidColor(ColorKind kind, int color)
+    {
+        if (kind == ColorKind::Snake)
+        {
+            return color >= static_cast<int>(SnakeColor::Blue) &&
+                color <= static_cast<int>(SnakeColor::White);
+        }
+
+        return color >= static_cast<int>(MapColor::Sand) &&
+            color <= static_cast<int>(MapColor::Bone);
+    }
+
+    bool ProfileStore::isValidAchievement(int value)
+    {
+        return value >= static_cast<int>(Achievement::Eat1) &&
+            value <= static_cast<int>(Achievement::Win10);
     }
 
     void ProfileStore::load()
@@ -178,62 +227,86 @@ namespace SnakeLogic
         applesBalance = std::max(0, readInt(json, "applesBalance", 0));
         applesLifetime = std::max(0, readInt(json, "applesLifetime", 0));
         gamesPlayed = std::max(0, readInt(json, "gamesPlayed", 0));
+        deaths = std::max(0, readInt(json, "deaths", 0));
+        wins = std::max(0, readInt(json, "wins", 0));
 
-        unlockedSkins.clear();
+        unlockedSnakeColors = uniqueValidColors(
+            readIntArray(readArray(json, "unlockedSnakeColors")),
+            ColorKind::Snake
+        );
 
-        for (const int value : readIntArray(readArray(json, "unlockedSkins")))
+        unlockedMapColors = uniqueValidColors(
+            readIntArray(readArray(json, "unlockedMapColors")),
+            ColorKind::Map
+        );
+
+        const int defaultSnake = static_cast<int>(SnakeColor::Blue);
+        const int defaultMap = static_cast<int>(MapColor::Sand);
+
+        if (std::find(
+            unlockedSnakeColors.begin(),
+            unlockedSnakeColors.end(),
+            defaultSnake
+        ) == unlockedSnakeColors.end())
         {
-            if (!isValidSkin(value))
-            {
-                continue;
-            }
-
-            const SkinId skin = static_cast<SkinId>(value);
-
-            if (std::find(unlockedSkins.begin(), unlockedSkins.end(), skin)
-                == unlockedSkins.end())
-            {
-                unlockedSkins.push_back(skin);
-            }
+            unlockedSnakeColors.push_back(defaultSnake);
         }
 
         if (std::find(
-            unlockedSkins.begin(),
-            unlockedSkins.end(),
-            SkinId::Default) == unlockedSkins.end())
+            unlockedMapColors.begin(),
+            unlockedMapColors.end(),
+            defaultMap
+        ) == unlockedMapColors.end())
         {
-            unlockedSkins.push_back(SkinId::Default);
+            unlockedMapColors.push_back(defaultMap);
         }
 
-        const int equippedValue = readInt(json, "equippedSkin", 0);
+        const int loadedSnake = readInt(
+            json,
+            "equippedSnakeColor",
+            defaultSnake
+        );
 
-        if (isValidSkin(equippedValue) &&
-            isSkinUnlocked(static_cast<SkinId>(equippedValue)))
-        {
-            equippedSkin = static_cast<SkinId>(equippedValue);
-        }
-        else
-        {
-            equippedSkin = SkinId::Default;
-        }
+        equippedSnakeColor = isValidColor(ColorKind::Snake, loadedSnake) &&
+            std::find(
+                unlockedSnakeColors.begin(),
+                unlockedSnakeColors.end(),
+                loadedSnake
+            ) != unlockedSnakeColors.end()
+            ? loadedSnake
+            : defaultSnake;
+
+        const int loadedMap = readInt(
+            json,
+            "equippedMapColor",
+            defaultMap
+        );
+
+        equippedMapColor = isValidColor(ColorKind::Map, loadedMap) &&
+            std::find(
+                unlockedMapColors.begin(),
+                unlockedMapColors.end(),
+                loadedMap
+            ) != unlockedMapColors.end()
+            ? loadedMap
+            : defaultMap;
 
         unlockedAchievements.clear();
 
-        for (const int value : readIntArray(
-            readArray(json, "unlockedAchievements")))
+        for (int value : readIntArray(readArray(json, "unlockedAchievements")))
         {
             if (!isValidAchievement(value))
             {
                 continue;
             }
 
-            const AchievementId achievement =
-                static_cast<AchievementId>(value);
+            const auto achievement = static_cast<Achievement>(value);
 
             if (std::find(
                 unlockedAchievements.begin(),
                 unlockedAchievements.end(),
-                achievement) == unlockedAchievements.end())
+                achievement
+            ) == unlockedAchievements.end())
             {
                 unlockedAchievements.push_back(achievement);
             }
@@ -258,21 +331,16 @@ namespace SnakeLogic
 
         if (!path.parent_path().empty())
         {
-            std::error_code directoryError;
+            std::error_code error;
+            std::filesystem::create_directories(path.parent_path(), error);
 
-            std::filesystem::create_directories(
-                path.parent_path(),
-                directoryError
-            );
-
-            if (directoryError)
+            if (error)
             {
                 return;
             }
         }
 
         const std::string temporaryPath = filePath + ".tmp";
-
         std::ofstream output(
             temporaryPath,
             std::ios::out | std::ios::trunc
@@ -287,22 +355,19 @@ namespace SnakeLogic
         output << "  \"applesBalance\": " << applesBalance << ",\n";
         output << "  \"applesLifetime\": " << applesLifetime << ",\n";
         output << "  \"gamesPlayed\": " << gamesPlayed << ",\n";
-        output << "  \"equippedSkin\": "
-            << static_cast<int>(equippedSkin) << ",\n";
+        output << "  \"deaths\": " << deaths << ",\n";
+        output << "  \"wins\": " << wins << ",\n";
+        output << "  \"equippedSnakeColor\": " << equippedSnakeColor << ",\n";
+        output << "  \"equippedMapColor\": " << equippedMapColor << ",\n";
 
-        output << "  \"unlockedSkins\": [";
+        output << "  \"unlockedSnakeColors\": ";
+        writeIntArray(output, unlockedSnakeColors);
+        output << ",\n";
 
-        for (std::size_t i = 0; i < unlockedSkins.size(); ++i)
-        {
-            if (i > 0)
-            {
-                output << ", ";
-            }
+        output << "  \"unlockedMapColors\": ";
+        writeIntArray(output, unlockedMapColors);
+        output << ",\n";
 
-            output << static_cast<int>(unlockedSkins[i]);
-        }
-
-        output << "],\n";
         output << "  \"unlockedAchievements\": [";
 
         for (std::size_t i = 0; i < unlockedAchievements.size(); ++i)
@@ -326,59 +391,43 @@ namespace SnakeLogic
             }
 
             const auto it = highScores.find(key);
-            const int value = it == highScores.end() ? 0 : it->second;
-
-            output << "\"" << key << "\": " << value;
+            output << "\"" << key << "\": "
+                << (it == highScores.end() ? 0 : it->second);
         }
 
         output << "}\n";
         output << "}\n";
-
         output.close();
 
         if (!output)
         {
-            std::error_code removeError;
-            std::filesystem::remove(temporaryPath, removeError);
+            std::error_code error;
+            std::filesystem::remove(temporaryPath, error);
             return;
         }
 
-        std::error_code renameError;
+        std::error_code error;
+        std::filesystem::rename(temporaryPath, filePath, error);
 
-        std::filesystem::rename(
-            temporaryPath,
-            filePath,
-            renameError
-        );
-
-        if (renameError)
+        if (error)
         {
             std::error_code removeError;
             std::filesystem::remove(filePath, removeError);
 
-            renameError.clear();
-
-            std::filesystem::rename(
-                temporaryPath,
-                filePath,
-                renameError
-            );
+            error.clear();
+            std::filesystem::rename(temporaryPath, filePath, error);
         }
 
-        if (renameError)
+        if (error)
         {
             std::error_code removeError;
             std::filesystem::remove(temporaryPath, removeError);
         }
     }
 
-    int ProfileStore::getHighScoreKey(
-        GameModeId mode,
-        BoardSize board
-    )
+    int ProfileStore::getHighScoreKey(GameModeId mode, BoardSize board)
     {
-        return static_cast<int>(mode) * 3 +
-            static_cast<int>(board);
+        return static_cast<int>(mode) * 3 + static_cast<int>(board);
     }
 
     int ProfileStore::getApplesBalance() const
@@ -396,21 +445,36 @@ namespace SnakeLogic
         return gamesPlayed;
     }
 
-    int ProfileStore::getHighScore(
-        GameModeId mode,
-        BoardSize board
-    ) const
+    int ProfileStore::getDeaths() const
     {
-        const int key = getHighScoreKey(mode, board);
-        const auto it = highScores.find(key);
+        return deaths;
+    }
 
+    int ProfileStore::getWins() const
+    {
+        return wins;
+    }
+
+    int ProfileStore::getHighScore(GameModeId mode, BoardSize board) const
+    {
+        const auto it = highScores.find(getHighScoreKey(mode, board));
         return it == highScores.end() ? 0 : it->second;
     }
 
     void ProfileStore::addApple()
     {
-        ++applesBalance;
-        ++applesLifetime;
+        addApples(1);
+    }
+
+    void ProfileStore::addApples(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        applesBalance += amount;
+        applesLifetime += amount;
         save();
     }
 
@@ -423,13 +487,24 @@ namespace SnakeLogic
 
         applesBalance -= amount;
         save();
-
         return true;
     }
 
     void ProfileStore::incrementGamesPlayed()
     {
         ++gamesPlayed;
+        save();
+    }
+
+    void ProfileStore::incrementDeaths()
+    {
+        ++deaths;
+        save();
+    }
+
+    void ProfileStore::incrementWins()
+    {
+        ++wins;
         save();
     }
 
@@ -444,70 +519,85 @@ namespace SnakeLogic
             return;
         }
 
-        const int key = getHighScoreKey(mode, board);
-        int& currentHighScore = highScores[key];
+        int& current = highScores[getHighScoreKey(mode, board)];
 
-        if (score > currentHighScore)
+        if (score > current)
         {
-            currentHighScore = score;
+            current = score;
             save();
         }
     }
 
-    std::vector<SkinId> ProfileStore::getUnlockedSkins() const
+    std::vector<int> ProfileStore::getUnlockedColors(ColorKind kind) const
     {
-        return unlockedSkins;
+        return kind == ColorKind::Snake
+            ? unlockedSnakeColors
+            : unlockedMapColors;
     }
 
-    SkinId ProfileStore::getEquippedSkin() const
+    int ProfileStore::getEquippedColor(ColorKind kind) const
     {
-        return equippedSkin;
+        return kind == ColorKind::Snake
+            ? equippedSnakeColor
+            : equippedMapColor;
     }
 
-    bool ProfileStore::isSkinUnlocked(SkinId skin) const
+    bool ProfileStore::isColorUnlocked(ColorKind kind, int color) const
     {
-        return std::find(
-            unlockedSkins.begin(),
-            unlockedSkins.end(),
-            skin
-        ) != unlockedSkins.end();
-    }
-
-    bool ProfileStore::unlockSkin(SkinId skin)
-    {
-        if (isSkinUnlocked(skin))
+        if (!isValidColor(kind, color))
         {
             return false;
         }
 
-        unlockedSkins.push_back(skin);
-        save();
+        const auto& colors = kind == ColorKind::Snake
+            ? unlockedSnakeColors
+            : unlockedMapColors;
 
-        return true;
+        return std::find(colors.begin(), colors.end(), color) != colors.end();
     }
 
-    bool ProfileStore::equipSkin(SkinId skin)
+    bool ProfileStore::unlockColor(ColorKind kind, int color)
     {
-        if (!isSkinUnlocked(skin))
+        if (!isValidColor(kind, color) || isColorUnlocked(kind, color))
         {
             return false;
         }
 
-        equippedSkin = skin;
-        save();
+        auto& colors = kind == ColorKind::Snake
+            ? unlockedSnakeColors
+            : unlockedMapColors;
 
+        colors.push_back(color);
+        save();
         return true;
     }
 
-    std::vector<AchievementId>
-        ProfileStore::getUnlockedAchievements() const
+    bool ProfileStore::equipColor(ColorKind kind, int color)
+    {
+        if (!isColorUnlocked(kind, color))
+        {
+            return false;
+        }
+
+        if (kind == ColorKind::Snake)
+        {
+            equippedSnakeColor = color;
+        }
+        else
+        {
+            equippedMapColor = color;
+        }
+
+        save();
+        return true;
+    }
+
+    std::vector<Achievement> ProfileStore::getUnlockedAchievements() const
     {
         return unlockedAchievements;
     }
 
-    bool ProfileStore::isAchievementUnlocked(
-        AchievementId achievement
-    ) const
+    bool ProfileStore::isAchievementUnlocked(Achievement achievement) const
     {
         return std::find(
             unlockedAchievements.begin(),
@@ -516,16 +606,16 @@ namespace SnakeLogic
         ) != unlockedAchievements.end();
     }
 
-    bool ProfileStore::unlockAchievement(AchievementId achievement)
+    bool ProfileStore::unlockAchievement(Achievement achievement)
     {
-        if (isAchievementUnlocked(achievement))
+        if (!isValidAchievement(static_cast<int>(achievement)) ||
+            isAchievementUnlocked(achievement))
         {
             return false;
         }
 
         unlockedAchievements.push_back(achievement);
         save();
-
         return true;
     }
 }

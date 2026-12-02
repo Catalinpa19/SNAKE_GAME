@@ -1,4 +1,3 @@
-
 #pragma once
 
 namespace SnakeLogic
@@ -38,19 +37,61 @@ namespace SnakeLogic
         Fast
     };
 
+    enum class SnakeColor
+    {
+        Blue,
+        LightBlue,
+        Purple,
+        Pink,
+        Red,
+        Orange,
+        Yellow,
+        Green,
+        Black,
+        White
+    };
 
-    enum class SkinId
+    enum class MapColor
+    {
+        Sand,
+        Clay,
+        Copper,
+        Burgundy,
+        Mauve,
+        Night,
+        Slate,
+        Ash,
+        Charcoal,
+        Bone
+    };
+
+    enum class Achievement
+    {
+        Eat1,
+        Eat3,
+        Eat5,
+        Eat10,
+        Eat25,
+        Eat50,
+        Eat100,
+        Die1,
+        Die5,
+        Die25,
+        Win1,
+        Win5,
+        Win10
+    };
+
+    enum class ColorKind
+    {
+        Snake,
+        Map
+    };
+
+    enum class ColorSource
     {
         Default,
-        Neon
+        Achievement,
+        Shop
     };
-
-    enum class AchievementId
-    {
-        FirstApple,
-        Apples25InRound,
-        Apples100Total,
-        GamesPlayed10
-    };
-
 }

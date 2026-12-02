@@ -13,6 +13,8 @@ namespace SnakeLogic
         virtual int getApplesBalance() const = 0;
         virtual int getApplesLifetime() const = 0;
         virtual int getGamesPlayed() const = 0;
+        virtual int getDeaths() const = 0;
+        virtual int getWins() const = 0;
 
         virtual int getHighScore(
             GameModeId mode,

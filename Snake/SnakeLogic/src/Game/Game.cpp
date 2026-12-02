@@ -332,6 +332,16 @@ namespace SnakeLogic
         }
 
         state = GameState::GameOver;
+
+        if (services.progress)
+        {
+            services.progress->updateHighScore(
+                settings.mode,
+                settings.board,
+                score
+            );
+        }
+
         if (won)
         {
             notifyGameWon();

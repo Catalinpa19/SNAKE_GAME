@@ -51,28 +51,28 @@
     <ClInclude Include="src\Game\Snake.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\Game.h">
+    <ClInclude Include="src\Game\Game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\ClassicMode.h">
+    <ClInclude Include="src\Game\ClassicMode.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="api\IGame.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\ProfileStore.h">
+    <ClInclude Include="src\Game\ProfileStore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\SkinService.h">
+    <ClInclude Include="src\Game\ProgressService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\ProgressService.h">
+    <ClInclude Include="src\Game\AchievementService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\AchievementService.h">
+    <ClInclude Include="src\Game\GameModeRegistry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="api\GameModeRegistry.h">
+    <ClInclude Include="src\Game\SkinService.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../api/ISkinService.h"
-#include "../../api/ProfileStore.h"
+#include "ProfileStore.h"
 #include "../../api/IProgressService.h"
 
 #include <memory>

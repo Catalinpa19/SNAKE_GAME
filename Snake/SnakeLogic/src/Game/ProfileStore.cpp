@@ -1,8 +1,10 @@
+
 #include "ProfileStore.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <regex>
 #include <system_error>
 
@@ -170,7 +172,11 @@ namespace SnakeLogic
                     continue;
                 }
 
-                if (std::find(result.begin(), result.end(), value) == result.end())
+                if (std::find(
+                    result.begin(),
+                    result.end(),
+                    value
+                ) == result.end())
                 {
                     result.push_back(value);
                 }
@@ -219,10 +225,10 @@ namespace SnakeLogic
             return;
         }
 
-        const std::string json(
-            std::istreambuf_iterator<char>(input),
-            std::istreambuf_iterator<char>()
-        );
+        const std::string json{
+            std::istreambuf_iterator<char>{input},
+            std::istreambuf_iterator<char>{}
+        };
 
         applesBalance = std::max(0, readInt(json, "applesBalance", 0));
         applesLifetime = std::max(0, readInt(json, "applesLifetime", 0));
@@ -553,7 +559,11 @@ namespace SnakeLogic
             ? unlockedSnakeColors
             : unlockedMapColors;
 
-        return std::find(colors.begin(), colors.end(), color) != colors.end();
+        return std::find(
+            colors.begin(),
+            colors.end(),
+            color
+        ) != colors.end();
     }
 
     bool ProfileStore::unlockColor(ColorKind kind, int color)

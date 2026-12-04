@@ -134,7 +134,7 @@ void MainWindow::createScreens()
     m_achievements = new AchievementsScreen(m_state);
     m_shop = new ShopScreen(m_state);
     m_game = new GameScreen(m_sound);
-    m_pause = new PauseOverlay(m_sound, m_background);
+    m_pause = new PauseOverlay(m_background);
     m_toast = new Toast(tr("Achievement unlocked!"), m_background);
 
     m_navigator->addScreen(Screen::MainMenu, m_menu);
@@ -357,6 +357,7 @@ void MainWindow::setPaused(bool paused)
         m_roundTimer.stop();
         if (m_round)
             m_round->pause();
+        refreshFromLogic(); // the drumsticks eaten so far are already in the balance
         m_pause->setSummary(Catalog::modeName(m_state.settings.mode), Catalog::speedName(m_state.settings.speed),
                             Catalog::boardSizeName(m_state.settings.board));
         m_pause->raise();
@@ -374,6 +375,15 @@ void MainWindow::setPaused(bool paused)
         m_pause->hide();
         m_game->setFocus();
     }
+}
+
+// A running round must not go on while the player is in another window.
+void MainWindow::changeEvent(QEvent* event)
+{
+    QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::ActivationChange && !isActiveWindow() && m_round &&
+        m_round->getState() == SnakeLogic::GameState::Running)
+        setPaused(true);
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event)

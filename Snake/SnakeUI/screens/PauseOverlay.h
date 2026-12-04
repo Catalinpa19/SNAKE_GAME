@@ -5,16 +5,15 @@
 class MenuHeaderWidget;
 class MenuButton;
 class QLabel;
-class SoundPlayer;
 
-// Dims the whole window over a paused or a finished round. Paused: the round info with Resume / Leave game,
-// plus the Win, Lose and Eat buttons that only play the sounds. Finished: the result with Play again.
+// Dims the whole window over a paused or a finished round. Paused: the round info with Resume / Leave game.
+// Finished: the result with Play again.
 class PauseOverlay : public QWidget
 {
     Q_OBJECT
 
 public:
-    PauseOverlay(SoundPlayer& sound, QWidget* parent = nullptr);
+    explicit PauseOverlay(QWidget* parent = nullptr);
 
     MenuHeaderWidget* header() const { return m_header; }
     void setSummary(const QString& mode, const QString& speed, const QString& board); // paused round
@@ -35,7 +34,6 @@ private:
 
     MenuHeaderWidget* m_header;
     QLabel* m_summary;
-    QWidget* m_soundTests;
     MenuButton* m_primary; // Resume or Play again
     bool m_finished = false;
 };

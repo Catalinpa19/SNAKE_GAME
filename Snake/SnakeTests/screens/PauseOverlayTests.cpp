@@ -1,6 +1,5 @@
 #include "screens/PauseOverlay.h"
 
-#include "app/SoundPlayer.h"
 
 #include <QLabel>
 #include <QTest>
@@ -9,9 +8,7 @@
 
 TEST(PauseOverlay, StartsHiddenAndSummaryShowsTheSettings)
 {
-    SoundPlayer sound;
-    sound.setEnabled(false);
-    PauseOverlay overlay(sound);
+    PauseOverlay overlay;
     EXPECT_TRUE(overlay.isHidden());
 
     overlay.setSummary("Classic", "Fast", "Large");
@@ -24,9 +21,7 @@ TEST(PauseOverlay, StartsHiddenAndSummaryShowsTheSettings)
 
 TEST(PauseOverlay, EscapeRequestsResume)
 {
-    SoundPlayer sound;
-    sound.setEnabled(false);
-    PauseOverlay overlay(sound);
+    PauseOverlay overlay;
     int requests = 0;
     QObject::connect(&overlay, &PauseOverlay::resumeRequested, &overlay, [&] { ++requests; });
 

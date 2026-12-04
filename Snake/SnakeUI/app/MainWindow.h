@@ -37,6 +37,7 @@ public:
     const SnakeLogic::IGame* round() const { return m_round.get(); }
 
 protected:
+    void changeEvent(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
 

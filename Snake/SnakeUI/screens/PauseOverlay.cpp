@@ -1,12 +1,10 @@
 #include "screens/PauseOverlay.h"
 
 #include "app/NumberFormat.h"
-#include "app/SoundPlayer.h"
 #include "app/Theme.h"
 #include "widgets/MenuButton.h"
 #include "widgets/MenuHeaderWidget.h"
 
-#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
@@ -17,11 +15,10 @@ namespace
 const QColor kDim(0, 0, 0, 225);
 } // namespace
 
-PauseOverlay::PauseOverlay(SoundPlayer& sound, QWidget* parent)
+PauseOverlay::PauseOverlay(QWidget* parent)
     : QWidget(parent)
     , m_header(new MenuHeaderWidget(this))
     , m_summary(new QLabel(this))
-    , m_soundTests(new QWidget(this))
     , m_primary(new MenuButton({}, QStringLiteral(":/icons/play.svg"), this))
 {
     setFocusPolicy(Qt::StrongFocus);
@@ -29,18 +26,6 @@ PauseOverlay::PauseOverlay(SoundPlayer& sound, QWidget* parent)
 
     m_summary->setObjectName(QStringLiteral("panelText"));
     m_summary->setAlignment(Qt::AlignCenter);
-
-    auto* soundTests = new QHBoxLayout(m_soundTests);
-    soundTests->setContentsMargins(0, 0, 0, 0);
-    soundTests->setSpacing(Theme::Spacing);
-    const auto addSoundTest = [&](const QString& text, Sound effect) {
-        auto* button = new MenuButton(text, {}, m_soundTests);
-        connect(button, &QAbstractButton::clicked, this, [&sound, effect] { sound.play(effect); });
-        soundTests->addWidget(button);
-    };
-    addSoundTest(tr("Win"), Sound::Win);
-    addSoundTest(tr("Lose"), Sound::Hurt);
-    addSoundTest(tr("Eat"), Sound::Eat);
 
     auto* leave = new MenuButton(tr("Leave game"), QStringLiteral(":/icons/back.svg"), this);
     connect(m_primary, &QAbstractButton::clicked, this, [this] {
@@ -58,7 +43,6 @@ PauseOverlay::PauseOverlay(SoundPlayer& sound, QWidget* parent)
     contentLayout->setSpacing(Theme::Spacing);
     contentLayout->addWidget(m_header);
     contentLayout->addWidget(m_summary);
-    contentLayout->addWidget(m_soundTests);
     contentLayout->addWidget(m_primary);
     contentLayout->addWidget(leave);
 
@@ -83,7 +67,6 @@ void PauseOverlay::setResult(bool won, int score)
 void PauseOverlay::setFinished(bool finished)
 {
     m_finished = finished;
-    m_soundTests->setVisible(!finished);
     m_primary->setText(finished ? tr("Play again") : tr("Resume"));
 }
 

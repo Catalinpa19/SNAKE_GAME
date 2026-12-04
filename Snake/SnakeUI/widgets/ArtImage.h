@@ -22,14 +22,20 @@ struct ArtSpec
     ArtReplacements replacements;
 };
 
-// Pixel-art SVG from ":/art/<name>.svg", drawn at a whole-pixel scale so the edges stay sharp.
+enum class ArtScale
+{
+    WholePixels, // the largest whole-pixel scale that fits, so the edges stay sharp
+    Fill         // exactly the target, for art that has to follow the size of a board cell
+};
+
+// Pixel-art SVG from ":/art/<name>.svg".
 class ArtImage
 {
 public:
     explicit ArtImage(const ArtSpec& spec);
 
     void setReplacements(const ArtReplacements& replacements);
-    void paint(QPainter& painter, const QRectF& target);
+    void paint(QPainter& painter, const QRectF& target, ArtScale mode = ArtScale::WholePixels);
 
 private:
     QString m_name;

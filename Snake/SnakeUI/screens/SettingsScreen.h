@@ -20,8 +20,8 @@ public:
 
 signals:
     void fruitCountSelected(int count);
-    void speedSelected(const QString& speed);
-    void boardSizeSelected(const QString& board);
+    void speedSelected(GameSpeed speed);
+    void boardSizeSelected(BoardSize board);
     void colorSelected(ColorKind kind, int color);
 
 private:

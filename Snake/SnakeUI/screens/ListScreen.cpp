@@ -57,7 +57,13 @@ void ListScreen::clearRows()
 {
     while (QLayoutItem* item = m_rows->takeAt(0))
     {
-        delete item->widget();
+        // A button of a row can be what asked for the refresh, so the row is destroyed after the click ends.
+        if (QWidget* row = item->widget())
+        {
+            row->hide();
+            row->setParent(nullptr);
+            row->deleteLater();
+        }
         delete item;
     }
 }

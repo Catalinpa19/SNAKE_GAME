@@ -23,21 +23,24 @@ void AchievementsScreen::refresh(const UiState& state)
     clearRows();
 
     int unlockedCount = 0;
-    const auto achievements = Catalog::achievements();
-    for (int i = 0; i < static_cast<int>(achievements.size()); ++i)
+    for (const AchievementInfo& achievement : state.achievements)
     {
-        const AchievementDef& def = achievements[i];
-        const bool unlocked = state.unlockedAchievements.contains(i);
-        unlockedCount += unlocked ? 1 : 0;
-
-        const ItemInfo reward = Catalog::rewardInfo(def);
-        auto* row = new ListRow(ArtSpec(QLatin1StringView(def.icon)), kIconSize, !unlocked);
-        row->addTitle(Catalog::text(def.title));
-        row->addText(Catalog::text(def.description));
-        row->addArtLine(tr("Unlocks:"), reward.art, kRewardArtSize, reward.label);
-        addRow(row);
+        unlockedCount += achievement.unlocked ? 1 : 0;
+        addRow(createRow(achievement, state, !achievement.unlocked));
     }
     endRows();
 
-    setHeaderText(QStringLiteral("%1 / %2").arg(formatCount(unlockedCount), formatCount(Catalog::achievements().size())));
+    setHeaderText(QStringLiteral("%1 / %2").arg(formatCount(unlockedCount), formatCount(state.achievements.size())));
+}
+
+ListRow* AchievementsScreen::createRow(const AchievementInfo& achievement, const UiState& state, bool dimmed)
+{
+    const ItemInfo reward = achievement.rewardColor < 0
+                                ? Catalog::drumstickReward(achievement.rewardDrumsticks)
+                                : Catalog::colorInfo(state.skin(achievement.rewardKind, achievement.rewardColor));
+    auto* row = new ListRow(ArtSpec(Catalog::achievementIcon(achievement)), kIconSize, dimmed);
+    row->addTitle(QString::fromStdString(achievement.name));
+    row->addText(QString::fromStdString(achievement.description));
+    row->addArtLine(tr("Unlocks:"), reward.art, kRewardArtSize, reward.label);
+    return row;
 }

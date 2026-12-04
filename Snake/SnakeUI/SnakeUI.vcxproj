@@ -71,7 +71,7 @@
       <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\SnakeLogic\api;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -87,7 +87,7 @@
       <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\SnakeLogic\api;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -103,6 +103,9 @@
     <QtRcc Include="SnakeUI.qrc" />
     <ClCompile Include="main.cpp" />
     <ResourceCompile Include="SnakeUI.rc" />
+  </ItemGroup>
+  <ItemGroup Label="adapters">
+    <QtMoc Include="adapters\QtGameObserver.h" />
   </ItemGroup>
   <ItemGroup Label="app">
     <ClCompile Include="app\Catalog.cpp" />
@@ -163,6 +166,7 @@
     <QtMoc Include="widgets\OptionRow.h" />
     <ClCompile Include="widgets\SvgButton.cpp" />
     <ClInclude Include="widgets\SvgButton.h" />
+    <ClInclude Include="widgets\Toast.h" />
     <ClCompile Include="widgets\TitleWidget.cpp" />
     <ClInclude Include="widgets\TitleWidget.h" />
   </ItemGroup>
@@ -179,6 +183,9 @@
     <None Include="resources\art\size_2x2.svg" />
     <None Include="resources\art\size_3x3.svg" />
     <None Include="resources\art\size_4x4.svg" />
+    <None Include="resources\art\snake_head_dead.svg" />
+    <None Include="resources\art\snake_head.svg" />
+    <None Include="resources\art\snake_head_open.svg" />
     <None Include="resources\art\snake_menu.svg" />
     <None Include="resources\art\speed_fast.svg" />
     <None Include="resources\art\speed_normal.svg" />
@@ -205,6 +212,11 @@
     <None Include="resources\sounds\right.wav" />
     <None Include="resources\sounds\up.wav" />
     <None Include="resources\sounds\win.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SnakeLogic\SnakeLogic.vcxproj">
+      <Project>{4b8ad61b-fd18-43c7-9121-f822b650d329}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">

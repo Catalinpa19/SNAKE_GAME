@@ -8,6 +8,8 @@
 #include <QPushButton>
 
 #include <algorithm>
+#include <iterator>
+#include <vector>
 
 namespace
 {
@@ -16,27 +18,13 @@ constexpr QSize kSwatchSize(48, 48);
 constexpr QSize kPriceArtSize(16, 16);
 constexpr QSize kBuyButtonSize(76, 36);
 
-struct ShopItem
+std::vector<SkinInfo> colorsForSale(const UiState& state)
 {
-    ColorKind kind;
-    int color;
-    ItemInfo info;
-};
-
-QList<ShopItem> itemsForSale(const UiState& state)
-{
-    QList<ShopItem> items;
-    for (const ColorKind kind : kColorKinds)
-    {
-        const auto colors = Catalog::colors(kind);
-        for (int i = 0; i < static_cast<int>(colors.size()); ++i)
-        {
-            if (colors[i].source == ColorSource::Shop && !state.unlocked(kind).contains(i))
-                items.append({kind, i, Catalog::colorInfo(kind, i)});
-        }
-    }
-    std::ranges::stable_sort(items, {}, [](const ShopItem& item) { return item.info.price; });
-    return items;
+    std::vector<SkinInfo> result;
+    std::ranges::copy_if(state.skins, std::back_inserter(result),
+                         [](const SkinInfo& skin) { return skin.source == ColorSource::Shop && !skin.unlocked; });
+    std::ranges::stable_sort(result, {}, &SkinInfo::price);
+    return result;
 }
 } // namespace
 
@@ -51,8 +39,8 @@ void ShopScreen::refresh(const UiState& state)
     clearRows();
     setHeaderText(formatCount(state.applesBalance));
 
-    const QList<ShopItem> items = itemsForSale(state);
-    if (items.isEmpty())
+    const std::vector<SkinInfo> items = colorsForSale(state);
+    if (items.empty())
     {
         auto* message = new QLabel(tr("Everything is unlocked!"), rowsParent());
         message->setObjectName(QStringLiteral("panelText"));
@@ -60,20 +48,22 @@ void ShopScreen::refresh(const UiState& state)
         addRow(message);
     }
 
-    for (const ShopItem& item : items)
+    for (const SkinInfo& skin : items)
     {
-        const bool affordable = state.applesBalance >= item.info.price;
+        const bool affordable = state.applesBalance >= skin.price;
+        const ItemInfo info = Catalog::colorInfo(skin);
 
-        auto* row = new ListRow(item.info.art, kSwatchSize, !affordable);
-        row->addTitle(item.info.label);
-        row->addArtLine({}, QStringLiteral("drumstick"), kPriceArtSize, formatCount(item.info.price));
+        auto* row = new ListRow(info.art, kSwatchSize, !affordable);
+        row->addTitle(info.label);
+        row->addArtLine({}, QStringLiteral("drumstick"), kPriceArtSize, formatCount(skin.price));
 
         auto* buy = new QPushButton(tr("Buy"), row);
         buy->setObjectName(QStringLiteral("buyButton"));
         buy->setFixedSize(kBuyButtonSize);
         buy->setCursor(Qt::PointingHandCursor);
         buy->setEnabled(affordable);
-        connect(buy, &QPushButton::clicked, this, [this, item] { emit purchaseRequested(item.kind, item.color); });
+        connect(buy, &QPushButton::clicked, this,
+                [this, kind = skin.kind, color = skin.color] { emit purchaseRequested(kind, color); });
         row->setAction(buy);
 
         addRow(row);

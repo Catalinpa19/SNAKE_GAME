@@ -2,50 +2,48 @@
 
 #include "app/Catalog.h"
 
-#include <QList>
-#include <QString>
+#include "IAchievementService.h"
+#include "IProgressService.h"
+#include "ISkinService.h"
 
-#include <array>
+#include <algorithm>
+#include <iterator>
+#include <vector>
 
-struct Selections
-{
-    QString mode = QLatin1StringView(Catalog::kDefaultMode);
-    QString board = QLatin1StringView(Catalog::kDefaultBoardSize);
-    QString speed = QLatin1StringView(Catalog::kDefaultSpeed);
-    int appleCount = 1;
-};
-
-// What the screens show. The UI only keeps what the player picked: nothing is saved, nothing is decided here.
-// Colors and achievements are stored as the value of their enum.
+// What the screens show. The settings are what the player picked for the next round; everything else is
+// a copy of what SnakeLogic holds, taken with load().
 struct UiState
 {
-    // LOGIC: the picks become the GameSettings (mode, board, appleCount, speed) given to createGame().
-    // The colors only change how the UI draws the snake and the board.
-    Selections settings;
-    std::array<int, kColorKinds.size()> equippedColors{};
+    SnakeLogic::GameSettings settings;
 
-    // LOGIC: owned by SnakeLogic and read from its services. Placeholders until they exist:
-    int applesBalance = 0;                                   // IProgressService::getApplesBalance()
-    int bestScore = 0;                                       // IProgressService::getHighScore(mode, board)
-    std::array<QList<int>, kColorKinds.size()> unlockedColors; // ISkinService::getAvailableSkins()
-    QList<int> unlockedAchievements;                         // IAchievementService::getAchievements()
+    int applesBalance = 0;
+    int bestScore = 0;
+    std::vector<SkinInfo> skins;
+    std::vector<AchievementInfo> achievements;
 
-    UiState()
+    void load(const SnakeLogic::Services& services)
     {
-        for (const ColorKind kind : kColorKinds)
-        {
-            const auto colors = Catalog::colors(kind);
-            for (int i = 0; i < static_cast<int>(colors.size()); ++i)
-            {
-                if (colors[i].source == ColorSource::Default)
-                    unlocked(kind).append(i);
-            }
-            equipped(kind) = unlocked(kind).first();
-        }
+        applesBalance = services.progress->getApplesBalance();
+        bestScore = services.progress->getHighScore(settings.mode, settings.board);
+        skins = services.skins->getAvailableSkins();
+        achievements = services.achievements->getAchievements();
     }
 
-    int& equipped(ColorKind kind) { return equippedColors[static_cast<size_t>(kind)]; }
-    int equipped(ColorKind kind) const { return equippedColors[static_cast<size_t>(kind)]; }
-    QList<int>& unlocked(ColorKind kind) { return unlockedColors[static_cast<size_t>(kind)]; }
-    const QList<int>& unlocked(ColorKind kind) const { return unlockedColors[static_cast<size_t>(kind)]; }
+    // The colors of one kind, in the order SnakeLogic lists them.
+    std::vector<SkinInfo> colors(ColorKind kind) const
+    {
+        std::vector<SkinInfo> result;
+        std::ranges::copy_if(skins, std::back_inserter(result), [kind](const SkinInfo& skin) { return skin.kind == kind; });
+        return result;
+    }
+
+    const SkinInfo& skin(ColorKind kind, int color) const
+    {
+        return *std::ranges::find_if(skins, [=](const SkinInfo& item) { return item.kind == kind && item.color == color; });
+    }
+
+    int equipped(ColorKind kind) const
+    {
+        return std::ranges::find_if(skins, [kind](const SkinInfo& item) { return item.kind == kind && item.equipped; })->color;
+    }
 };

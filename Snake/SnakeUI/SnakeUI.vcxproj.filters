@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="adapters">
+      <UniqueIdentifier>{A1000000-0000-4000-8000-000000000005}</UniqueIdentifier>
+    </Filter>
     <Filter Include="app">
       <UniqueIdentifier>{A1000000-0000-4000-8000-000000000001}</UniqueIdentifier>
     </Filter>
@@ -23,6 +26,7 @@
   <ItemGroup>
     <ProjectConfiguration Include="Debug|x64"><Filter>ProjectConfigurations</Filter></ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64"><Filter>ProjectConfigurations</Filter></ProjectConfiguration>
+    <QtMoc Include="adapters\QtGameObserver.h"><Filter>adapters</Filter></QtMoc>
     <ClCompile Include="app\Catalog.cpp"><Filter>app</Filter></ClCompile>
     <ClInclude Include="app\Catalog.h"><Filter>app</Filter></ClInclude>
     <ClCompile Include="app\MainWindow.cpp"><Filter>app</Filter></ClCompile>
@@ -77,6 +81,7 @@
     <QtMoc Include="widgets\OptionRow.h"><Filter>widgets</Filter></QtMoc>
     <ClCompile Include="widgets\SvgButton.cpp"><Filter>widgets</Filter></ClCompile>
     <ClInclude Include="widgets\SvgButton.h"><Filter>widgets</Filter></ClInclude>
+    <ClInclude Include="widgets\Toast.h"><Filter>widgets</Filter></ClInclude>
     <ClCompile Include="widgets\TitleWidget.cpp"><Filter>widgets</Filter></ClCompile>
     <ClInclude Include="widgets\TitleWidget.h"><Filter>widgets</Filter></ClInclude>
     <None Include="resources\app.ico"><Filter>resources</Filter></None>
@@ -91,6 +96,9 @@
     <None Include="resources\art\size_2x2.svg"><Filter>resources</Filter></None>
     <None Include="resources\art\size_3x3.svg"><Filter>resources</Filter></None>
     <None Include="resources\art\size_4x4.svg"><Filter>resources</Filter></None>
+    <None Include="resources\art\snake_head_dead.svg"><Filter>resources</Filter></None>
+    <None Include="resources\art\snake_head.svg"><Filter>resources</Filter></None>
+    <None Include="resources\art\snake_head_open.svg"><Filter>resources</Filter></None>
     <None Include="resources\art\snake_menu.svg"><Filter>resources</Filter></None>
     <None Include="resources\art\speed_fast.svg"><Filter>resources</Filter></None>
     <None Include="resources\art\speed_normal.svg"><Filter>resources</Filter></None>

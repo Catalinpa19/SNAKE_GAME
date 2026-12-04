@@ -25,7 +25,7 @@ void ArtImage::setReplacements(const ArtReplacements& replacements)
     m_renderer.load(svg);
 }
 
-void ArtImage::paint(QPainter& painter, const QRectF& target)
+void ArtImage::paint(QPainter& painter, const QRectF& target, ArtScale mode)
 {
     if (!m_renderer.isValid())
         return;
@@ -33,7 +33,7 @@ void ArtImage::paint(QPainter& painter, const QRectF& target)
     const QSizeF source = m_renderer.viewBoxF().size();
     const qreal dpr = painter.device()->devicePixelRatio();
     const qreal fit = std::min(target.width() / source.width(), target.height() / source.height());
-    const qreal scale = std::max(1.0, std::floor(fit * dpr)) / dpr;
+    const qreal scale = mode == ArtScale::Fill ? fit : std::max(1.0, std::floor(fit * dpr)) / dpr;
 
     QRectF drawn(QPointF(), source * scale);
     drawn.moveCenter(target.center());

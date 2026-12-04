@@ -17,7 +17,7 @@ SettingsScreen::SettingsScreen(const UiState& state, QWidget* parent)
     : PanelScreen(Theme::SettingsWidth, parent)
 {
     addSection(new OptionRow({{QStringLiteral("drumstick"), tr("Drumstick")}}, kLargeCell, 48, 0, 0, this));
-    addSection(new OptionRow({{QStringLiteral("trophy"), tr("Classic")}}, kLargeCell, 64, 0, 0, this));
+    addSection(new OptionRow({{QStringLiteral("trophy"), Catalog::modeName(state.settings.mode)}}, kLargeCell, 64, 0, 0, this));
 
     QList<OptionSpec> counts;
     for (const int count : Catalog::kFruitCounts)
@@ -30,21 +30,21 @@ SettingsScreen::SettingsScreen(const UiState& state, QWidget* parent)
     addSection(countRow);
 
     const QList<OptionSpec> speeds{
-        {QStringLiteral("speed_slow"), tr("Slow")},
-        {QStringLiteral("speed_normal"), tr("Normal")},
-        {QStringLiteral("speed_fast"), tr("Fast")},
+        {QStringLiteral("speed_slow"), Catalog::speedName(GameSpeed::Slow)},
+        {QStringLiteral("speed_normal"), Catalog::speedName(GameSpeed::Normal)},
+        {QStringLiteral("speed_fast"), Catalog::speedName(GameSpeed::Fast)},
     };
-    auto* speedRow = new OptionRow(speeds, kLargeCell, 48, Catalog::speedIndex(state.settings.speed), 0, this);
-    connect(speedRow, &OptionRow::selected, this, [this](int i) { emit speedSelected(QLatin1StringView(Catalog::kSpeeds[i])); });
+    auto* speedRow = new OptionRow(speeds, kLargeCell, 48, static_cast<int>(state.settings.speed), 0, this);
+    connect(speedRow, &OptionRow::selected, this, [this](int i) { emit speedSelected(Catalog::kSpeeds[i]); });
     addSection(speedRow);
 
     const QList<OptionSpec> sizes{
-        {QStringLiteral("size_2x2"), tr("Small")},
-        {QStringLiteral("size_3x3"), tr("Normal")},
-        {QStringLiteral("size_4x4"), tr("Large")},
+        {QStringLiteral("size_2x2"), Catalog::boardSizeName(BoardSize::Small)},
+        {QStringLiteral("size_3x3"), Catalog::boardSizeName(BoardSize::Medium)},
+        {QStringLiteral("size_4x4"), Catalog::boardSizeName(BoardSize::Large)},
     };
-    auto* sizeRow = new OptionRow(sizes, kLargeCell, 48, Catalog::boardSizeIndex(state.settings.board), 0, this);
-    connect(sizeRow, &OptionRow::selected, this, [this](int i) { emit boardSizeSelected(QLatin1StringView(Catalog::kBoardSizes[i])); });
+    auto* sizeRow = new OptionRow(sizes, kLargeCell, 48, static_cast<int>(state.settings.board), 0, this);
+    connect(sizeRow, &OptionRow::selected, this, [this](int i) { emit boardSizeSelected(Catalog::kBoardSizes[i]); });
     addSection(sizeRow);
 
     m_randomizableRows = {countRow, speedRow, sizeRow};
@@ -61,12 +61,11 @@ SettingsScreen::SettingsScreen(const UiState& state, QWidget* parent)
 OptionRow* SettingsScreen::addColorRow(ColorKind kind, const UiState& state)
 {
     QList<OptionSpec> options;
-    const auto colors = Catalog::colors(kind);
-    for (int i = 0; i < static_cast<int>(colors.size()); ++i)
+    for (const SkinInfo& skin : state.colors(kind))
     {
-        const ItemInfo info = Catalog::colorInfo(kind, i);
-        const QString hint = info.source == ColorSource::Shop ? tr("buy it in the Shop") : tr("unlock it with an achievement");
-        options.append({info.art, info.label, !state.unlocked(kind).contains(i), hint});
+        const ItemInfo info = Catalog::colorInfo(skin);
+        const QString hint = skin.source == ColorSource::Shop ? tr("buy it in the Shop") : tr("unlock it with an achievement");
+        options.append({info.art, info.label, !skin.unlocked, hint});
     }
 
     const int artBox = kind == ColorKind::Snake ? 50 : 48;
@@ -83,8 +82,7 @@ void SettingsScreen::refresh(const UiState& state)
     for (const ColorKind kind : kColorKinds)
     {
         OptionRow* row = m_colorRows[static_cast<size_t>(kind)];
-        const auto colors = Catalog::colors(kind);
-        for (int i = 0; i < static_cast<int>(colors.size()); ++i)
-            row->setLocked(i, !state.unlocked(kind).contains(i));
+        for (const SkinInfo& skin : state.colors(kind))
+            row->setLocked(skin.color, !skin.unlocked);
     }
 }

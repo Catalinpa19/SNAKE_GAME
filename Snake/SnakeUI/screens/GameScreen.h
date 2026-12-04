@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types.h"
+
 #include <QColor>
 #include <QWidget>
 
@@ -8,9 +10,8 @@ class QFrame;
 class QLabel;
 class SoundPlayer;
 
-// LOGIC: this screen has no game behind it yet. When it exists, the first direction key starts the round
-// (createGame(settings, services)) and every direction key goes to IGame::changeDirection(). QTimer drives
-// IGame::tick(), and the score label follows QtGameObserver::scoreChanged.
+// Shows the round and reports what the player presses. It does not know the game: MainWindow passes the
+// directions to SnakeLogic and gives back what to draw.
 class GameScreen : public QWidget
 {
     Q_OBJECT
@@ -22,9 +23,15 @@ public:
 
     void reset();
     void setScore(int drumsticks);
+    void setBoardSize(const QSize& cells); // columns x rows
+    void showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs = 0); // see BoardWidget
+    void setGuideVisible(bool visible);
     void setGroundColors(const QColor& light, const QColor& dark);
+    void setSnakeColor(const QColor& color);
+    void playTurnSound(SnakeLogic::Direction direction); // for the directions the snake really takes
 
 signals:
+    void directionRequested(SnakeLogic::Direction direction);
     void pauseRequested();
 
 protected:
@@ -32,7 +39,8 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
 
 private:
-    QSize panelSizeForCell(int cell) const;
+    QSize panelSize(int cell) const;
+    void layoutPanel();
 
     SoundPlayer& m_sound;
     QFrame* m_panel;

@@ -17,8 +17,7 @@ enum class Sound
     Win
 };
 
-// LOGIC: Eat, Hurt and Win are played when QtGameObserver reports onAppleEaten and onGameOver (win or
-// loss). The four direction sounds stay in the key handling of GameScreen.
+// Eat, Hurt and Win follow what QtGameObserver reports; the four direction sounds follow the keys in GameScreen.
 class SoundPlayer : public QObject
 {
 public:

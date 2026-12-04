@@ -1,10 +1,13 @@
 #include "app/MainWindow.h"
 #include "app/Theme.h"
 
+#include "Factory.h"
+
 #include <QApplication>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
+#include <QStandardPaths>
 #include <QtSvg/QSvgRenderer>
 
 namespace
@@ -23,6 +26,13 @@ QIcon makeAppIcon()
     }
     return icon;
 }
+
+// SnakeLogic saves the profile but does not know the system folders, so the UI picks the place.
+std::string profilePath()
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return (folder + QStringLiteral("/profile.json")).toLocal8Bit().toStdString();
+}
 } // namespace
 
 int main(int argc, char* argv[])
@@ -32,9 +42,7 @@ int main(int argc, char* argv[])
     app.setWindowIcon(makeAppIcon());
     app.setStyleSheet(Theme::styleSheet());
 
-    // LOGIC: createServices(profilePath) from Factory.h goes here. The profile path is the AppData folder
-    // (QStandardPaths::AppDataLocation): SnakeLogic must not compute it. The services are then given to MainWindow.
-    MainWindow window;
+    MainWindow window(SnakeLogic::Factory::createServices(profilePath()));
     window.show();
     return app.exec();
 }

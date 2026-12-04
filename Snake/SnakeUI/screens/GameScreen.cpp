@@ -19,25 +19,43 @@ namespace
 {
 constexpr QSize kScoreIconSize(32, 32);
 
-std::optional<Sound> directionSound(int key)
+std::optional<SnakeLogic::Direction> directionFor(int key)
 {
+    using SnakeLogic::Direction;
     switch (key)
     {
     case Qt::Key_W:
     case Qt::Key_Up:
-        return Sound::Up;
+        return Direction::Up;
     case Qt::Key_S:
     case Qt::Key_Down:
-        return Sound::Down;
+        return Direction::Down;
     case Qt::Key_A:
     case Qt::Key_Left:
-        return Sound::Left;
+        return Direction::Left;
     case Qt::Key_D:
     case Qt::Key_Right:
-        return Sound::Right;
+        return Direction::Right;
     default:
         return std::nullopt;
     }
+}
+
+Sound soundFor(SnakeLogic::Direction direction)
+{
+    using SnakeLogic::Direction;
+    switch (direction)
+    {
+    case Direction::Up:
+        return Sound::Up;
+    case Direction::Down:
+        return Sound::Down;
+    case Direction::Left:
+        return Sound::Left;
+    case Direction::Right:
+        return Sound::Right;
+    }
+    return Sound::Right;
 }
 } // namespace
 
@@ -69,32 +87,37 @@ GameScreen::GameScreen(SoundPlayer& sound, QWidget* parent)
 
 QSize GameScreen::minimumSizeHint() const
 {
-    return panelSizeForCell(BoardWidget::kMinimumCell);
+    return panelSize(BoardWidget::kMinimumCell);
 }
 
-QSize GameScreen::panelSizeForCell(int cell) const
+QSize GameScreen::panelSize(int cell) const
 {
     const int padding = 2 * Theme::PanelPadding;
-    return {padding + BoardWidget::kColumns * cell,
-            padding + kScoreIconSize.height() + Theme::Spacing + BoardWidget::kRows * cell};
+    const QSize board = m_board->gridSize() * cell;
+    return {padding + board.width(), padding + kScoreIconSize.height() + Theme::Spacing + board.height()};
 }
 
 void GameScreen::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
+    layoutPanel();
+}
 
-    const QSize overhead = panelSizeForCell(0);
-    const int cell = std::max(BoardWidget::kMinimumCell,
-                              std::min((width() - overhead.width()) / BoardWidget::kColumns,
-                                       (height() - overhead.height()) / BoardWidget::kRows));
-    QRect panel(QPoint(), panelSizeForCell(cell));
+void GameScreen::layoutPanel()
+{
+    const QSize grid = m_board->gridSize();
+    const QSize overhead = panelSize(0);
+    const int cell = std::max(BoardWidget::kMinimumCell, std::min((width() - overhead.width()) / grid.width(),
+                                                                  (height() - overhead.height()) / grid.height()));
+    QRect panel(QPoint(), panelSize(cell));
     panel.moveCenter(rect().center());
     m_panel->setGeometry(panel);
 }
+
 void GameScreen::reset()
 {
     setScore(0);
-    m_board->setGuideVisible(true);
+    setGuideVisible(true);
     setFocus();
 }
 
@@ -103,9 +126,31 @@ void GameScreen::setScore(int drumsticks)
     m_score->setText(formatCount(drumsticks));
 }
 
+void GameScreen::setBoardSize(const QSize& cells)
+{
+    m_board->setGridSize(cells);
+    updateGeometry();
+    layoutPanel();
+}
+
+void GameScreen::showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs)
+{
+    m_board->showSnapshot(snapshot, stepMs);
+}
+
+void GameScreen::setGuideVisible(bool visible)
+{
+    m_board->setGuideVisible(visible);
+}
+
 void GameScreen::setGroundColors(const QColor& light, const QColor& dark)
 {
-    m_board->setColors(light, dark);
+    m_board->setGroundColors(light, dark);
+}
+
+void GameScreen::setSnakeColor(const QColor& color)
+{
+    m_board->setSnakeColor(color);
 }
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
@@ -116,13 +161,18 @@ void GameScreen::keyPressEvent(QKeyEvent* event)
         return;
     }
 
-    const std::optional<Sound> sound = directionSound(event->key());
-    if (!sound || event->isAutoRepeat())
+    const std::optional<SnakeLogic::Direction> direction = directionFor(event->key());
+    if (!direction || event->isAutoRepeat())
     {
         QWidget::keyPressEvent(event);
         return;
     }
 
-    m_sound.play(*sound);
-    m_board->setGuideVisible(false);
+    setGuideVisible(false);
+    emit directionRequested(*direction);
+}
+
+void GameScreen::playTurnSound(SnakeLogic::Direction direction)
+{
+    m_sound.play(soundFor(direction));
 }

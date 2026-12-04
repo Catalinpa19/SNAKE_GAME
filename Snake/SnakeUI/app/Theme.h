@@ -59,12 +59,15 @@ QLabel#panelHeader {
     font-size: 24px;
 }
 
-QLabel#devNotice {
-    background: rgba(18, 13, 9, 210);
-    color: #FFF3CF;
+QFrame#toast {
+    background: rgba(18, 13, 9, 240);
+    border: 2px solid #FBB900;
     border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 14px;
+}
+QLabel#toastHeading {
+    color: #FFF3CF;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 QFrame#listRow {

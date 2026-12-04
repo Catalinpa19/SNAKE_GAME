@@ -11,7 +11,7 @@ with no account needed.
 
 ## Features
 
-- **Classic mode** with three board sizes, three speeds and 1, 3, 5 or 10 drumsticks on the board.
+- **Classic mode** with three board sizes (10×9, 17×15 and 24×21), three speeds and 1, 3, 5 or 10 drumsticks on the board.
 - **A chicken-hatted snake** drawn in pixel art: it slides smoothly, opens its mouth near food, digests what
   it eats and gets crosses for eyes when it crashes.
 - **Drumsticks as currency**, spent in the shop on snake and map colors.

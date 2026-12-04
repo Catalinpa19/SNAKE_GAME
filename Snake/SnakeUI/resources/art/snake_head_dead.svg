@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="164 30 54 43">
+  <!-- snake -->
+  <path d="M164 34h53v35h-53z" fill="#4E7CF6"/>
+  <path d="M206 38h3v3h-3zM206 62h3v3h-3z" fill="#15449E"/>
+  <!-- chicken hat -->
+  <path d="M170 31h23v3h3v35h-3v3h-23v-3h-3v-35h3z" fill="#FFDA5A"/>
+  <path d="M167 34h3v-3h3v41h-3v-3h-3z" fill="#FBB900"/>
+  <path d="M164 48h3v-3h5v3h3v-3h5v3h3v-3h5v3h3v7h-3v3h-5v-3h-3v3h-5v-3h-3v3h-5v-3h-3z" fill="#E7471D"/>
+  <path d="M167 50h18v3h-18z" fill="#B5331A"/>
+  <path d="M193 43h5v3h4v3h4v5h-4v3h-4v3h-5z" fill="#F26B3A"/>
+  <!-- eyes turned into crosses -->
+  <path d="M181 32h13v13h-13zM181 58h13v13h-13z" fill="#FFFFFF"/>
+  <path d="M182 33h3v2h2v2h1v-2h2v-2h3v3h-2v2h-2v1h2v2h2v3h-3v-2h-2v-2h-1v2h-2v2h-3v-3h2v-2h2v-1h-2v-2h-2zM182 59h3v2h2v2h1v-2h2v-2h3v3h-2v2h-2v1h2v2h2v3h-3v-2h-2v-2h-1v2h-2v2h-3v-3h2v-2h2v-1h-2v-2h-2z" fill="#1B1B33"/>
+</svg>

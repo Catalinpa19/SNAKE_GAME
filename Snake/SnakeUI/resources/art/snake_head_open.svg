@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="164 30 54 43">
+  <!-- snake with the mouth open -->
+  <path d="M164 34h31v-4h17v3h3v8h3v21h-3v8h-3v3h-17v-4h-31z" fill="#4E7CF6"/>
+  <path d="M197 35h12v6h3v21h-3v6h-12z" fill="#15449E"/>
+  <path d="M197 38h3v3h3v3h-6zM197 59h6v3h-3v3h-3z" fill="#FFFFFF"/>
+  <!-- chicken hat -->
+  <path d="M170 31h23v3h3v35h-3v3h-23v-3h-3v-35h3z" fill="#FFDA5A"/>
+  <path d="M167 34h3v-3h3v41h-3v-3h-3z" fill="#FBB900"/>
+  <path d="M164 48h3v-3h5v3h3v-3h5v3h3v-3h5v3h3v7h-3v3h-5v-3h-3v3h-5v-3h-3v3h-5v-3h-3z" fill="#E7471D"/>
+  <path d="M167 50h18v3h-18z" fill="#B5331A"/>
+  <path d="M193 45h4v3h3v7h-3v3h-4z" fill="#F26B3A"/>
+  <!-- chicken eyes -->
+  <path d="M183 33h7v2h2v7h-2v2h-7v-2h-2v-7h2zM183 59h7v2h2v7h-2v2h-7v-2h-2v-7h2z" fill="#FFFFFF"/>
+  <path d="M186 36h4v5h-4zM186 62h4v5h-4z" fill="#1B1B33"/>
+</svg>

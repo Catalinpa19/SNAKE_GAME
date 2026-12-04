@@ -1,3 +1,4 @@
+
 #include "AchievementService.h"
 
 #include <algorithm>
@@ -117,13 +118,18 @@ namespace SnakeLogic
         }
 
         const auto* definition = findDefinition(achievement);
+
         if (definition->rewardColor >= 0)
         {
-            profile->unlockColor(definition->rewardKind, definition->rewardColor);
+            profile->unlockColor(
+                definition->rewardKind,
+                definition->rewardColor
+            );
         }
+
         if (definition->rewardDrumsticks > 0)
         {
-            profile->addApples(definition->rewardDrumsticks);
+            profile->addBonusApples(definition->rewardDrumsticks);
         }
 
         for (IGameObserver* observer : observers)
@@ -140,39 +146,25 @@ namespace SnakeLogic
         const int total = profile->getApplesLifetime();
 
         if (total >= 1)
-        {
             unlock(Achievement::Eat1);
-        }
 
         if (total >= 3)
-        {
             unlock(Achievement::Eat3);
-        }
 
         if (total >= 5)
-        {
             unlock(Achievement::Eat5);
-        }
 
         if (total >= 10)
-        {
             unlock(Achievement::Eat10);
-        }
 
         if (total >= 25)
-        {
             unlock(Achievement::Eat25);
-        }
 
         if (total >= 50)
-        {
             unlock(Achievement::Eat50);
-        }
 
         if (total >= 100)
-        {
             unlock(Achievement::Eat100);
-        }
     }
 
     void AchievementService::onScoreChanged(int newScore)
@@ -183,7 +175,9 @@ namespace SnakeLogic
     void AchievementService::onGameOver(int finalScore)
     {
         static_cast<void>(finalScore);
+
         const int total = profile->getDeaths();
+
         if (total >= 1) unlock(Achievement::Die1);
         if (total >= 5) unlock(Achievement::Die5);
         if (total >= 25) unlock(Achievement::Die25);
@@ -192,7 +186,9 @@ namespace SnakeLogic
     void AchievementService::onGameWon(int finalScore)
     {
         static_cast<void>(finalScore);
+
         const int total = profile->getWins();
+
         if (total >= 1) unlock(Achievement::Win1);
         if (total >= 5) unlock(Achievement::Win5);
         if (total >= 10) unlock(Achievement::Win10);

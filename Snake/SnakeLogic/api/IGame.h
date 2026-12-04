@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "Enums.h"
@@ -13,11 +14,15 @@ namespace SnakeLogic
     public:
         virtual ~IGame() = default;
 
-        virtual void changeDirection(Direction direction) = 0;
+        virtual bool changeDirection(Direction direction) = 0;
         virtual void tick() = 0;
         virtual void start() = 0;
         virtual void pause() = 0;
         virtual void resume() = 0;
+        virtual void abandon() = 0;
+
+        virtual int getBoardWidth() const = 0;
+        virtual int getBoardHeight() const = 0;
 
         virtual GameState getState() const = 0;
         virtual int getScore() const = 0;

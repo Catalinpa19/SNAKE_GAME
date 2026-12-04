@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "IGame.h"
@@ -5,6 +6,7 @@
 #include "Board.h"
 #include "Snake.h"
 
+#include <deque>
 #include <memory>
 #include <vector>
 
@@ -21,6 +23,7 @@ namespace SnakeLogic
         Snake snake;
 
         std::vector<Position> apples;
+        std::deque<Direction> directionQueue;
         std::vector<IGameObserver*> observers;
 
         GameState state = GameState::Ready;
@@ -44,11 +47,15 @@ namespace SnakeLogic
             std::unique_ptr<IGameMode> gameMode
         );
 
-        void changeDirection(Direction direction) override;
+        bool changeDirection(Direction direction) override;
         void tick() override;
         void start() override;
         void pause() override;
         void resume() override;
+        void abandon() override;
+
+        int getBoardWidth() const override;
+        int getBoardHeight() const override;
 
         GameState getState() const override;
         int getScore() const override;

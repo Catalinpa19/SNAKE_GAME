@@ -1,3 +1,4 @@
+
 #include "Snake.h"
 
 #include <stdexcept>
@@ -35,6 +36,11 @@ namespace SnakeLogic
 
     bool Snake::changeDirection(Direction newDirection)
     {
+        if (newDirection == direction)
+        {
+            return false;
+        }
+
         if (body.size() > 1)
         {
             bool opposite =

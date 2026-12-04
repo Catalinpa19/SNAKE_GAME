@@ -347,6 +347,7 @@ namespace SnakeLogic
         }
 
         const std::string temporaryPath = filePath + ".tmp";
+
         std::ofstream output(
             temporaryPath,
             std::ios::out | std::ios::trunc
@@ -389,20 +390,22 @@ namespace SnakeLogic
         output << "],\n";
         output << "  \"highScores\": {";
 
-        for (int key = 0; key < 3; ++key)
+        bool firstHighScore = true;
+
+        for (const auto& [key, highScore] : highScores)
         {
-            if (key > 0)
+            if (!firstHighScore)
             {
                 output << ", ";
             }
 
-            const auto it = highScores.find(key);
-            output << "\"" << key << "\": "
-                << (it == highScores.end() ? 0 : it->second);
+            output << "\"" << key << "\": " << highScore;
+            firstHighScore = false;
         }
 
         output << "}\n";
         output << "}\n";
+
         output.close();
 
         if (!output)
@@ -481,6 +484,17 @@ namespace SnakeLogic
 
         applesBalance += amount;
         applesLifetime += amount;
+        save();
+    }
+
+    void ProfileStore::addBonusApples(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        applesBalance += amount;
         save();
     }
 
@@ -579,6 +593,7 @@ namespace SnakeLogic
 
         colors.push_back(color);
         save();
+
         return true;
     }
 
@@ -626,6 +641,7 @@ namespace SnakeLogic
 
         unlockedAchievements.push_back(achievement);
         save();
+
         return true;
     }
 }

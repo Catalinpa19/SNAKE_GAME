@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include "Enums.h"
@@ -53,12 +54,18 @@ namespace SnakeLogic
 
         void addApple();
         void addApples(int amount);
+        void addBonusApples(int amount);
         bool trySpendApples(int amount);
 
         void incrementGamesPlayed();
         void incrementDeaths();
         void incrementWins();
-        void updateHighScore(GameModeId mode, BoardSize board, int score);
+
+        void updateHighScore(
+            GameModeId mode,
+            BoardSize board,
+            int score
+        );
 
         std::vector<int> getUnlockedColors(ColorKind kind) const;
         int getEquippedColor(ColorKind kind) const;

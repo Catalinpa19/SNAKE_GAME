@@ -1,3 +1,4 @@
+
 #include "Game.h"
 #include "IProgressService.h"
 #include "IAchievementService.h"
@@ -10,19 +11,38 @@ namespace SnakeLogic
 {
     namespace
     {
-        int getBoardDimension(BoardSize size)
+        int calculateBoardWidth(BoardSize size)
         {
             switch (size)
             {
             case BoardSize::Small:
-                return 15;
+                return 10;
+
             case BoardSize::Medium:
-                return 25;
+                return 17;
+
             case BoardSize::Large:
-                return 35;
+                return 24;
             }
 
-            return 25;
+            return 17;
+        }
+
+        int calculateBoardHeight(BoardSize size)
+        {
+            switch (size)
+            {
+            case BoardSize::Small:
+                return 9;
+
+            case BoardSize::Medium:
+                return 15;
+
+            case BoardSize::Large:
+                return 21;
+            }
+
+            return 15;
         }
 
         std::vector<Position> createInitialSnake(int width, int height)
@@ -44,12 +64,15 @@ namespace SnakeLogic
             case Direction::Up:
                 --head.row;
                 break;
+
             case Direction::Down:
                 ++head.row;
                 break;
+
             case Direction::Left:
                 --head.column;
                 break;
+
             case Direction::Right:
                 ++head.column;
                 break;
@@ -68,13 +91,13 @@ namespace SnakeLogic
         services(gameServices),
         gameMode(std::move(mode)),
         board(
-            getBoardDimension(gameSettings.board),
-            getBoardDimension(gameSettings.board)
+            calculateBoardWidth(gameSettings.board),
+            calculateBoardHeight(gameSettings.board)
         ),
         snake(
             createInitialSnake(
-                getBoardDimension(gameSettings.board),
-                getBoardDimension(gameSettings.board)
+                calculateBoardWidth(gameSettings.board),
+                calculateBoardHeight(gameSettings.board)
             ),
             Direction::Right
         )
@@ -99,14 +122,45 @@ namespace SnakeLogic
         spawnApples();
     }
 
-    void Game::changeDirection(Direction direction)
+    bool Game::changeDirection(Direction direction)
     {
-        if (state == GameState::GameOver)
+        if (state == GameState::GameOver || directionQueue.size() >= 2)
         {
-            return;
+            return false;
         }
 
-        snake.changeDirection(direction);
+        const Direction lastDirection = directionQueue.empty()
+            ? snake.getDirection()
+            : directionQueue.back();
+
+        if (direction == lastDirection)
+        {
+            return false;
+        }
+
+        const bool opposite =
+            (lastDirection == Direction::Up && direction == Direction::Down) ||
+            (lastDirection == Direction::Down && direction == Direction::Up) ||
+            (lastDirection == Direction::Left && direction == Direction::Right) ||
+            (lastDirection == Direction::Right && direction == Direction::Left);
+
+        if (opposite)
+        {
+            return false;
+        }
+
+        directionQueue.push_back(direction);
+        return true;
+    }
+
+    int Game::getBoardWidth() const
+    {
+        return board.getWidth();
+    }
+
+    int Game::getBoardHeight() const
+    {
+        return board.getHeight();
     }
 
     void Game::tick()
@@ -114,6 +168,13 @@ namespace SnakeLogic
         if (state != GameState::Running)
         {
             return;
+        }
+
+        if (!directionQueue.empty())
+        {
+            const Direction nextDirection = directionQueue.front();
+            directionQueue.pop_front();
+            snake.changeDirection(nextDirection);
         }
 
         gameMode->onTick();
@@ -181,6 +242,21 @@ namespace SnakeLogic
             state = GameState::Running;
         }
     }
+
+
+    void Game::abandon()
+    {
+        if (state == GameState::GameOver)
+        {
+            return;
+        }
+
+        
+
+        directionQueue.clear();
+        state = GameState::GameOver;
+    }
+
 
     GameState Game::getState() const
     {
@@ -255,17 +331,27 @@ namespace SnakeLogic
 
     Position Game::getNextHeadPosition() const
     {
-        return getNextPosition(snake.getHead(), snake.getDirection());
+        return getNextPosition(
+            snake.getHead(),
+            snake.getDirection()
+        );
     }
 
     bool Game::isAppleAt(Position position) const
     {
-        return std::find(apples.begin(), apples.end(), position) != apples.end();
+        return std::find(
+            apples.begin(),
+            apples.end(),
+            position
+        ) != apples.end();
     }
 
     bool Game::isBoardFull() const
     {
-        return snake.getBody().size() >= static_cast<std::size_t>(board.getWidth() * board.getHeight());
+        return snake.getBody().size() >=
+            static_cast<std::size_t>(
+                board.getWidth() * board.getHeight()
+                );
     }
 
     void Game::notifyGameWon()
@@ -295,7 +381,10 @@ namespace SnakeLogic
 
         while (static_cast<int>(apples.size()) < targetAppleCount)
         {
-            if (occupiedPositions.size() >= static_cast<std::size_t>(board.getWidth() * board.getHeight()))
+            if (occupiedPositions.size() >=
+                static_cast<std::size_t>(
+                    board.getWidth() * board.getHeight()
+                    ))
             {
                 break;
             }
@@ -314,7 +403,8 @@ namespace SnakeLogic
             if (std::find(
                 occupiedPositions.begin(),
                 occupiedPositions.end(),
-                apple) != occupiedPositions.end())
+                apple
+            ) != occupiedPositions.end())
             {
                 break;
             }
@@ -332,6 +422,7 @@ namespace SnakeLogic
         }
 
         state = GameState::GameOver;
+        directionQueue.clear();
 
         if (services.progress)
         {

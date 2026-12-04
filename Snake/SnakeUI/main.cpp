@@ -4,14 +4,35 @@
 #include "Factory.h"
 
 #include <QApplication>
+#include <QGuiApplication>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
+#include <QScreen>
 #include <QStandardPaths>
 #include <QtSvg/QSvgRenderer>
 
 namespace
 {
+constexpr qreal kNeededHeight = 840; // the window at its starting size, with its title bar
+
+// On a screen lower than the window (a laptop at 150% display scaling, for example) the whole UI is drawn
+// smaller. Qt reads the factor only while the application starts, so the screen is measured before.
+void fitToScreen(int argc, char* argv[])
+{
+    qreal factor = 1.0;
+    {
+        const QGuiApplication probe(argc, argv);
+        factor = QGuiApplication::primaryScreen()->availableGeometry().height() / kNeededHeight;
+    }
+    if (factor < 1.0)
+    {
+        bool set = false;
+        const qreal current = qEnvironmentVariable("QT_SCALE_FACTOR").toDouble(&set);
+        qputenv("QT_SCALE_FACTOR", QByteArray::number((set ? current : 1.0) * factor));
+    }
+}
+
 QIcon makeAppIcon()
 {
     QSvgRenderer renderer(QStringLiteral(":/art/drumstick.svg"));
@@ -37,6 +58,8 @@ std::string profilePath()
 
 int main(int argc, char* argv[])
 {
+    fitToScreen(argc, argv);
+
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("Snake"));
     app.setWindowIcon(makeAppIcon());

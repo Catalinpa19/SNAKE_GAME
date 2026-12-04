@@ -32,7 +32,7 @@ constexpr std::array kMapPalettes{
     Palette{0x4B5573, 0x3D4663}, // Night
     Palette{0x6F8190, 0x5F717F}, // Slate
     Palette{0xA8A8A8, 0x969696}, // Ash
-    Palette{0x4A4540, 0x3E3A36}, // Charcoal
+    Palette{0x6A635C, 0x5E5751}, // Charcoal
     Palette{0xD9CBA8, 0xC9BB98}, // Bone
 };
 

@@ -1,6 +1,7 @@
 #include "screens/ShopScreen.h"
 
 #include "app/UiState.h"
+#include "support/TestServices.h"
 
 #include <QLabel>
 #include <QPushButton>
@@ -8,40 +9,34 @@
 #include <gmock/gmock.h>
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 #include <vector>
 
 namespace
 {
-struct ShopEntry
+UiState stateOf(const TestServices& logic)
 {
-    ColorKind kind;
-    int color;
-    int price;
-};
+    UiState state;
+    state.load(logic.services);
+    return state;
+}
 
-// The colors the catalog sells, cheapest first.
-std::vector<ShopEntry> entriesForSale()
+// The colors the logic sells, cheapest first.
+std::vector<SkinInfo> skinsForSale(const UiState& state)
 {
-    std::vector<ShopEntry> entries;
-    for (const ColorKind kind : kColorKinds)
-    {
-        const auto colors = Catalog::colors(kind);
-        for (int i = 0; i < static_cast<int>(colors.size()); ++i)
-        {
-            if (colors[i].source == ColorSource::Shop)
-                entries.push_back({kind, i, colors[i].price});
-        }
-    }
-    std::stable_sort(entries.begin(), entries.end(), [](const ShopEntry& a, const ShopEntry& b) { return a.price < b.price; });
-    return entries;
+    std::vector<SkinInfo> result;
+    std::ranges::copy_if(state.skins, std::back_inserter(result),
+                         [](const SkinInfo& skin) { return skin.source == ColorSource::Shop; });
+    std::ranges::stable_sort(result, {}, &SkinInfo::price);
+    return result;
 }
 } // namespace
 
 TEST(ShopScreen, UnaffordableButtonsAreDisabled)
 {
-    UiState state;
-    ShopScreen screen(state);
+    TestServices logic;
+    ShopScreen screen(stateOf(logic));
 
     const auto buttons = screen.findChildren<QPushButton*>("buyButton");
     ASSERT_FALSE(buttons.isEmpty());
@@ -51,39 +46,34 @@ TEST(ShopScreen, UnaffordableButtonsAreDisabled)
 
 TEST(ShopScreen, SellsOnlyShopColorsInAscendingPriceOrder)
 {
-    UiState state;
-    state.applesBalance = 1000000;
+    TestServices logic;
+    logic.eatDrumsticks(200);
+    const UiState state = stateOf(logic);
     ShopScreen screen(state);
-
-    const auto entries = entriesForSale();
-    const auto buttons = screen.findChildren<QPushButton*>("buyButton");
-    ASSERT_EQ(static_cast<size_t>(buttons.size()), entries.size());
 
     std::vector<std::pair<ColorKind, int>> requested;
     QObject::connect(&screen, &ShopScreen::purchaseRequested, &screen,
                      [&](ColorKind kind, int color) { requested.emplace_back(kind, color); });
 
-    for (auto* button : buttons)
+    for (auto* button : screen.findChildren<QPushButton*>("buyButton"))
         button->click();
 
     std::vector<std::pair<ColorKind, int>> expected;
-    for (const ShopEntry& entry : entries)
-        expected.emplace_back(entry.kind, entry.color);
+    for (const SkinInfo& skin : skinsForSale(state))
+        expected.emplace_back(skin.kind, skin.color);
     EXPECT_THAT(requested, ::testing::ElementsAreArray(expected));
 }
 
 TEST(ShopScreen, RefreshRemovesOwnedItemsWithoutDuplicates)
 {
-    UiState state;
-    ShopScreen screen(state);
+    TestServices logic;
+    ShopScreen screen(stateOf(logic));
 
-    for (const ColorKind kind : kColorKinds)
-    {
-        for (int i = 0; i < static_cast<int>(Catalog::colors(kind).size()); ++i)
-            state.unlocked(kind).append(i);
-    }
-    screen.refresh(state);
-    screen.refresh(state);
+    logic.eatDrumsticks(1000);
+    for (const SkinInfo& skin : skinsForSale(stateOf(logic)))
+        ASSERT_TRUE(logic.services.skins->unlockColor(skin.kind, skin.color));
+    screen.refresh(stateOf(logic));
+    screen.refresh(stateOf(logic));
 
     EXPECT_TRUE(screen.findChildren<QPushButton*>("buyButton").isEmpty());
 

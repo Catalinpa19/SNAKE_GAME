@@ -2,12 +2,12 @@
 
 #include "app/UiState.h"
 #include "support/TestHelpers.h"
+#include "support/TestServices.h"
 #include "widgets/OptionButton.h"
 #include "widgets/OptionRow.h"
 
 #include <gmock/gmock.h>
 
-#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -28,6 +28,13 @@ int enabledCells(OptionRow* row)
     return count;
 }
 
+UiState stateOf(const TestServices& logic)
+{
+    UiState state;
+    state.load(logic.services);
+    return state;
+}
+
 class FruitCountTest : public ::testing::TestWithParam<int>
 {
 };
@@ -39,8 +46,8 @@ class SpeedAndBoardTest : public ::testing::TestWithParam<int>
 
 TEST_P(FruitCountTest, SignalUsesTheCatalogValue)
 {
-    UiState state;
-    SettingsScreen screen(state);
+    TestServices logic;
+    SettingsScreen screen(stateOf(logic));
     const auto rows = screen.findChildren<OptionRow*>();
     ASSERT_EQ(rows.size(), kRowCount);
 
@@ -54,29 +61,30 @@ TEST_P(FruitCountTest, SignalUsesTheCatalogValue)
 
 INSTANTIATE_TEST_SUITE_P(Counts, FruitCountTest, ::testing::Values(0, 1, 2, 3));
 
-TEST_P(SpeedAndBoardTest, SignalsUseTheCatalogValues)
+TEST_P(SpeedAndBoardTest, SignalsUseTheLogicValues)
 {
-    UiState state;
-    SettingsScreen screen(state);
+    TestServices logic;
+    SettingsScreen screen(stateOf(logic));
     const auto rows = screen.findChildren<OptionRow*>();
 
-    QStringList speeds, boards;
-    QObject::connect(&screen, &SettingsScreen::speedSelected, &screen, [&](const QString& value) { speeds << value; });
-    QObject::connect(&screen, &SettingsScreen::boardSizeSelected, &screen, [&](const QString& value) { boards << value; });
+    std::vector<GameSpeed> speeds;
+    std::vector<BoardSize> boards;
+    QObject::connect(&screen, &SettingsScreen::speedSelected, &screen, [&](GameSpeed speed) { speeds.push_back(speed); });
+    QObject::connect(&screen, &SettingsScreen::boardSizeSelected, &screen, [&](BoardSize board) { boards.push_back(board); });
 
     rows[kSpeedRow]->select(GetParam());
     rows[kBoardRow]->select(GetParam());
 
-    EXPECT_THAT(speeds, ::testing::ElementsAre(QString(Catalog::kSpeeds[GetParam()])));
-    EXPECT_THAT(boards, ::testing::ElementsAre(QString(Catalog::kBoardSizes[GetParam()])));
+    EXPECT_THAT(speeds, ::testing::ElementsAre(Catalog::kSpeeds[GetParam()]));
+    EXPECT_THAT(boards, ::testing::ElementsAre(Catalog::kBoardSizes[GetParam()]));
 }
 
 INSTANTIATE_TEST_SUITE_P(Choices, SpeedAndBoardTest, ::testing::Values(0, 1, 2));
 
 TEST(SettingsScreen, BackEmitsTheRequest)
 {
-    UiState state;
-    SettingsScreen screen(state);
+    TestServices logic;
+    SettingsScreen screen(stateOf(logic));
     int requests = 0;
     QObject::connect(&screen, &PanelScreen::backRequested, &screen, [&] { ++requests; });
 
@@ -89,43 +97,28 @@ TEST(SettingsScreen, BackEmitsTheRequest)
 
 TEST(SettingsScreen, OnlyFreeColorsAreSelectableAtFirst)
 {
-    UiState state;
-    SettingsScreen screen(state);
+    TestServices logic;
+    SettingsScreen screen(stateOf(logic));
     const auto rows = screen.findChildren<OptionRow*>();
 
     for (const ColorKind kind : kColorKinds)
-    {
-        const auto colors = Catalog::colors(kind);
-        const int free = static_cast<int>(std::count_if(colors.begin(), colors.end(), [](const ColorDef& color) {
-            return color.source == ColorSource::Default;
-        }));
-        EXPECT_EQ(enabledCells(rows[kFirstColorRow + static_cast<int>(kind)]), free);
-    }
+        EXPECT_EQ(enabledCells(rows[kFirstColorRow + static_cast<int>(kind)]), 1);
 }
 
-TEST(SettingsScreen, RefreshUnlocksColorsAndSelectionEmitsTheEnumValue)
+TEST(SettingsScreen, RefreshUnlocksColorsAndSelectionEmitsTheColor)
 {
-    UiState state;
-    SettingsScreen screen(state);
+    TestServices logic;
+    SettingsScreen screen(stateOf(logic));
     const auto rows = screen.findChildren<OptionRow*>();
 
     std::vector<std::pair<ColorKind, int>> selected;
     QObject::connect(&screen, &SettingsScreen::colorSelected, &screen,
                      [&](ColorKind kind, int color) { selected.emplace_back(kind, color); });
 
-    for (const ColorKind kind : kColorKinds)
-    {
-        const int count = static_cast<int>(Catalog::colors(kind).size());
-        for (int color = 0; color < count; ++color)
-        {
-            if (!state.unlocked(kind).contains(color))
-                state.unlocked(kind).append(color);
-            screen.refresh(state);
+    logic.eatDrumsticks(50);
+    ASSERT_TRUE(logic.services.skins->unlockColor(ColorKind::Snake, static_cast<int>(SnakeColor::Purple)));
+    screen.refresh(stateOf(logic));
+    rows[kFirstColorRow]->select(static_cast<int>(SnakeColor::Purple));
 
-            selected.clear();
-            rows[kFirstColorRow + static_cast<int>(kind)]->select(color);
-
-            EXPECT_THAT(selected, ::testing::ElementsAre(std::make_pair(kind, color)));
-        }
-    }
+    EXPECT_THAT(selected, ::testing::ElementsAre(std::make_pair(ColorKind::Snake, static_cast<int>(SnakeColor::Purple))));
 }

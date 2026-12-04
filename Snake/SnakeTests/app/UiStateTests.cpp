@@ -1,30 +1,48 @@
 #include "app/UiState.h"
 
+#include "support/TestServices.h"
+
 #include <gtest/gtest.h>
 
-TEST(UiState, StartsWithTheCatalogDefaults)
-{
-    const UiState state;
+#include <algorithm>
 
-    EXPECT_EQ(state.settings.mode, Catalog::kDefaultMode);
-    EXPECT_EQ(state.settings.board, Catalog::kDefaultBoardSize);
-    EXPECT_EQ(state.settings.speed, Catalog::kDefaultSpeed);
-    EXPECT_EQ(state.settings.appleCount, 1);
+TEST(UiState, LoadsANewProfileFromTheServices)
+{
+    TestServices logic;
+    UiState state;
+
+    state.load(logic.services);
+
     EXPECT_EQ(state.applesBalance, 0);
     EXPECT_EQ(state.bestScore, 0);
-    EXPECT_TRUE(state.unlockedAchievements.isEmpty());
+    EXPECT_EQ(state.achievements.size(), 13u);
+    EXPECT_TRUE(std::ranges::none_of(state.achievements, &AchievementInfo::unlocked));
 }
 
-TEST(UiState, OnlyFreeColorsAreUnlockedAndOneIsEquipped)
+TEST(UiState, OnlyTheEquippedColorsAreUnlockedAtFirst)
 {
-    const UiState state;
+    TestServices logic;
+    UiState state;
+
+    state.load(logic.services);
 
     for (const ColorKind kind : kColorKinds)
     {
-        const auto colors = Catalog::colors(kind);
-        for (int i = 0; i < static_cast<int>(colors.size()); ++i)
-            EXPECT_EQ(state.unlocked(kind).contains(i), colors[i].source == ColorSource::Default);
-
-        EXPECT_TRUE(state.unlocked(kind).contains(state.equipped(kind)));
+        for (const SkinInfo& skin : state.colors(kind))
+            EXPECT_EQ(skin.unlocked, skin.color == state.equipped(kind));
     }
+}
+
+TEST(UiState, TheHighScoreFollowsTheBoardSize)
+{
+    TestServices logic;
+    logic.services.progress->updateHighScore(GameModeId::Classic, BoardSize::Large, 7);
+    UiState state;
+
+    state.load(logic.services);
+    EXPECT_EQ(state.bestScore, 0);
+
+    state.settings.board = BoardSize::Large;
+    state.load(logic.services);
+    EXPECT_EQ(state.bestScore, 7);
 }

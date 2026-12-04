@@ -1,7 +1,8 @@
 #include "widgets/OptionButton.h"
 #include "widgets/OptionRow.h"
 
-#include "app/Catalog.h"
+#include "app/UiState.h"
+#include "support/TestServices.h"
 
 #include <gmock/gmock.h>
 
@@ -18,16 +19,22 @@ const QSize kCell(52, 52);
 constexpr int kArtBox = 50;
 const QString kHint = "unlock it";
 
-// The options of the snake color row, built from the catalog like the settings screen does:
-// only the free colors are unlocked.
+// The snake colors of a new profile, as SnakeLogic lists them: only the first one is unlocked.
+std::vector<SkinInfo> snakeSkins()
+{
+    TestServices logic;
+    UiState state;
+    state.load(logic.services);
+    return state.colors(ColorKind::Snake);
+}
+
 QList<OptionSpec> snakeColorOptions()
 {
     QList<OptionSpec> options;
-    const auto colors = Catalog::colors(ColorKind::Snake);
-    for (int i = 0; i < static_cast<int>(colors.size()); ++i)
+    for (const SkinInfo& skin : snakeSkins())
     {
-        const ItemInfo info = Catalog::colorInfo(ColorKind::Snake, i);
-        options.append({info.art, info.label, colors[i].source != ColorSource::Default, kHint});
+        const ItemInfo info = Catalog::colorInfo(skin);
+        options.append({info.art, info.label, !skin.unlocked, kHint});
     }
     return options;
 }
@@ -53,9 +60,9 @@ TEST(OptionRow, OnlyFreeColorsAreEnabledAndLockedOnesExplainHowToUnlockThem)
 {
     OptionRow row(snakeColorOptions(), kCell, kArtBox);
     const auto list = cells(row);
-    const ItemInfo second = Catalog::colorInfo(ColorKind::Snake, 1);
+    const ItemInfo second = Catalog::colorInfo(snakeSkins()[1]);
 
-    ASSERT_EQ(list.size(), static_cast<int>(Catalog::colors(ColorKind::Snake).size()));
+    ASSERT_EQ(list.size(), static_cast<int>(snakeSkins().size()));
     EXPECT_TRUE(list[0]->isChecked());
     EXPECT_TRUE(list[0]->isEnabled());
     EXPECT_FALSE(list[1]->isEnabled());
@@ -124,7 +131,7 @@ TEST(OptionRow, UnlockingRestoresTooltipAndCursorAndLockingUndoesIt)
 
     row.setLocked(1, false);
     EXPECT_TRUE(cell->isEnabled());
-    EXPECT_EQ(cell->toolTip(), Catalog::colorInfo(ColorKind::Snake, 1).label);
+    EXPECT_EQ(cell->toolTip(), Catalog::colorInfo(snakeSkins()[1]).label);
     EXPECT_EQ(cell->cursor().shape(), Qt::PointingHandCursor);
 
     row.setLocked(1, true);

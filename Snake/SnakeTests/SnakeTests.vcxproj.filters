@@ -2,6 +2,8 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Tests"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000001}</UniqueIdentifier></Filter>
+    <Filter Include="Tests\adapters"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000013}</UniqueIdentifier></Filter>
+    <Filter Include="SnakeUI\adapters"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000014}</UniqueIdentifier></Filter>
     <Filter Include="Tests\app"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000002}</UniqueIdentifier></Filter>
     <Filter Include="Tests\screens"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000003}</UniqueIdentifier></Filter>
     <Filter Include="Tests\widgets"><UniqueIdentifier>{B2000000-0000-4000-8000-000000000004}</UniqueIdentifier></Filter>
@@ -16,7 +18,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp"><Filter>Tests</Filter></ClCompile>
+    <ClCompile Include="adapters\QtGameObserverTests.cpp"><Filter>Tests\adapters</Filter></ClCompile>
     <ClCompile Include="app\CatalogTests.cpp"><Filter>Tests\app</Filter></ClCompile>
+    <ClCompile Include="app\MainWindowTests.cpp"><Filter>Tests\app</Filter></ClCompile>
     <ClCompile Include="app\NavigationTests.cpp"><Filter>Tests\app</Filter></ClCompile>
     <ClCompile Include="app\NumberFormatTests.cpp"><Filter>Tests\app</Filter></ClCompile>
     <ClCompile Include="app\SoundPlayerTests.cpp"><Filter>Tests\app</Filter></ClCompile>
@@ -28,6 +32,8 @@
     <ClCompile Include="screens\ShopScreenTests.cpp"><Filter>Tests\screens</Filter></ClCompile>
     <ClCompile Include="widgets\OptionRowTests.cpp"><Filter>Tests\widgets</Filter></ClCompile>
     <ClInclude Include="support\TestHelpers.h"><Filter>Tests\support</Filter></ClInclude>
+    <ClInclude Include="support\TestServices.h"><Filter>Tests\support</Filter></ClInclude>
+    <QtMoc Include="..\SnakeUI\adapters\QtGameObserver.h"><Filter>SnakeUI\adapters</Filter></QtMoc>
     <ClCompile Include="..\SnakeUI\app\Catalog.cpp"><Filter>SnakeUI\app</Filter></ClCompile>
     <ClInclude Include="..\SnakeUI\app\Catalog.h"><Filter>SnakeUI\app</Filter></ClInclude>
     <ClCompile Include="..\SnakeUI\app\MainWindow.cpp"><Filter>SnakeUI\app</Filter></ClCompile>

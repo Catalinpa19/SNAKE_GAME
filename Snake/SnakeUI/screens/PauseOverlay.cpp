@@ -77,7 +77,7 @@ void PauseOverlay::paintEvent(QPaintEvent*)
 
 void PauseOverlay::keyPressEvent(QKeyEvent* event)
 {
-    if (event->key() != Qt::Key_Escape)
+    if (event->key() != Qt::Key_Escape || event->isAutoRepeat())
         QWidget::keyPressEvent(event);
     else if (m_finished)
         emit leaveRequested();

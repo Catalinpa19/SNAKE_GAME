@@ -155,7 +155,7 @@ void GameScreen::setSnakeColor(const QColor& color)
 
 void GameScreen::keyPressEvent(QKeyEvent* event)
 {
-    if (event->key() == Qt::Key_Escape)
+    if (event->key() == Qt::Key_Escape && !event->isAutoRepeat()) // held down, it would flicker the pause
     {
         emit pauseRequested();
         return;

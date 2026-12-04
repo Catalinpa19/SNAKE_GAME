@@ -28,22 +28,6 @@ constexpr int kHudMargin = 16;
 const QSize kMinimumWindowSize(720, 780);
 constexpr int kResultDelayMs = 1100;
 
-// LOGIC: copy of the board sizes in SnakeLogic (columns x rows). Replace with IGame::getBoardWidth() and
-// getBoardHeight() as soon as IGame has them.
-QSize boardCells(BoardSize board)
-{
-    switch (board)
-    {
-    case BoardSize::Small:
-        return {15, 15};
-    case BoardSize::Medium:
-        return {25, 25};
-    case BoardSize::Large:
-        return {35, 35};
-    }
-    return {25, 25};
-}
-
 // Time between two steps of the snake, in milliseconds.
 int stepInterval(GameSpeed speed)
 {
@@ -57,23 +41,6 @@ int stepInterval(GameSpeed speed)
         return 95;
     }
     return 135;
-}
-
-SnakeLogic::Direction opposite(SnakeLogic::Direction direction)
-{
-    using SnakeLogic::Direction;
-    switch (direction)
-    {
-    case Direction::Up:
-        return Direction::Down;
-    case Direction::Down:
-        return Direction::Up;
-    case Direction::Left:
-        return Direction::Right;
-    case Direction::Right:
-        return Direction::Left;
-    }
-    return direction;
 }
 
 // Where a snake that has not moved yet is looking: away from its neck.
@@ -212,21 +179,18 @@ void MainWindow::connectObserver()
 {
     connect(&m_observer, &QtGameObserver::appleEaten, this, [this] { m_sound.play(Sound::Eat); });
     connect(&m_observer, &QtGameObserver::scoreChanged, m_game, &GameScreen::setScore);
-    connect(&m_observer, &QtGameObserver::gameOver, this, [this] {
-        m_sound.play(Sound::Hurt);
-        refreshFromLogic();
-    });
+    connect(&m_observer, &QtGameObserver::gameOver, this, [this] { m_sound.play(Sound::Hurt); });
     connect(&m_observer, &QtGameObserver::gameWon, this, [this] {
         m_roundWon = true;
         m_sound.play(Sound::Win);
-        refreshFromLogic();
     });
     connect(&m_observer, &QtGameObserver::achievementUnlocked, this, &MainWindow::announce);
 }
 
 void MainWindow::announce(SnakeLogic::Achievement achievement)
 {
-    refreshFromLogic(); // the reward is already given: balance and unlocked colors may have changed
+    // Only the data: this arrives in the middle of a step, and the screens are refreshed when shown.
+    m_state.load(m_services);
     const auto it = std::ranges::find(m_state.achievements, achievement, &AchievementInfo::id);
     if (it != m_state.achievements.end())
         m_toast->push(AchievementsScreen::createRow(*it, m_state, false));
@@ -240,9 +204,8 @@ void MainWindow::startRound()
     m_roundWon = false;
     m_round = SnakeLogic::Factory::createGame(m_state.settings, m_services);
     m_round->addObserver(&m_observer);
-    m_heading = headingOf(*m_round);
 
-    m_game->setBoardSize(boardCells(m_state.settings.board));
+    m_game->setBoardSize({m_round->getBoardWidth(), m_round->getBoardHeight()});
     m_navigator->goTo(Screen::Game);
     m_game->reset();
     showRound();
@@ -253,21 +216,20 @@ void MainWindow::steer(SnakeLogic::Direction direction)
     if (!m_round)
         return;
 
-    const bool waiting = m_round->getState() == SnakeLogic::GameState::Ready;
-    if (!waiting && m_round->getState() != SnakeLogic::GameState::Running)
+    const SnakeLogic::GameState state = m_round->getState();
+    if (state != SnakeLogic::GameState::Ready && state != SnakeLogic::GameState::Running)
         return;
 
-    // The snake cannot turn back on itself. Once it moves, the way it already goes is not a turn either,
-    // but before that, it is what starts the round.
-    if (direction == opposite(m_heading) || (!waiting && direction == m_heading))
+    // The logic refuses a turn it cannot take. Before the first step, the way the snake already looks is
+    // not a turn either, but it is what starts the round.
+    const bool waiting = state == SnakeLogic::GameState::Ready;
+    if (!m_round->changeDirection(direction) && !(waiting && direction == headingOf(*m_round)))
     {
         if (waiting)
             m_game->setGuideVisible(true);
         return;
     }
 
-    m_heading = direction;
-    m_round->changeDirection(direction);
     m_game->playTurnSound(direction);
     if (waiting)
     {
@@ -289,6 +251,7 @@ void MainWindow::advanceRound()
 
 void MainWindow::showResult()
 {
+    refreshFromLogic(); // the new balance, high score and unlocks
     m_pause->setResult(m_roundWon, m_round->getScore());
     m_pause->raise();
     raiseHud();
@@ -306,6 +269,8 @@ void MainWindow::leaveRound()
     m_roundTimer.stop();
     m_resultTimer.stop();
     m_pause->hide();
+    if (m_round)
+        m_round->abandon();
     m_round.reset();
     m_navigator->goTo(Screen::MainMenu);
 }
@@ -318,8 +283,9 @@ void MainWindow::refreshFromLogic()
     m_settings->refresh(m_state);
     for (const ColorKind kind : kColorKinds)
         applyColor(kind, m_state.equipped(kind));
-    for (MenuHeaderWidget* header : {m_menu->header(), m_pause->header()})
-        header->setScores(m_state.applesBalance, m_state.bestScore);
+    // The menu shows the wallet; the pause and the end of a round show what that round has eaten.
+    m_menu->header()->setScores(m_state.applesBalance, m_state.bestScore);
+    m_pause->header()->setScores(m_round ? m_round->getScore() : 0, m_state.bestScore);
 }
 
 void MainWindow::applyColor(ColorKind kind, int color)
@@ -357,7 +323,7 @@ void MainWindow::setPaused(bool paused)
         m_roundTimer.stop();
         if (m_round)
             m_round->pause();
-        refreshFromLogic(); // the drumsticks eaten so far are already in the balance
+        refreshFromLogic(); // the header of the overlay shows what the round has eaten so far
         m_pause->setSummary(Catalog::modeName(m_state.settings.mode), Catalog::speedName(m_state.settings.speed),
                             Catalog::boardSizeName(m_state.settings.board));
         m_pause->raise();

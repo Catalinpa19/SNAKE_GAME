@@ -70,7 +70,6 @@ private:
     QTimer m_roundTimer;  // drives IGame::tick()
     QTimer m_resultTimer; // leaves the end of a round visible before the result covers it
     bool m_roundWon = false;
-    SnakeLogic::Direction m_heading = SnakeLogic::Direction::Right; // the last direction the round took
     UiState m_state;
     SoundPlayer m_sound;
     bool m_audioEnabled = true;

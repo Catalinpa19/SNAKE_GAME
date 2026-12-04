@@ -123,13 +123,13 @@ void MainWindow::createHudButtons()
     m_shopButton->setToolTip(tr("Shop"));
     m_soundButton = new HudButton({}, m_background);
     m_soundButton->setFocusPolicy(Qt::NoFocus); // clicking it must not take the keys away from the game
-    setAudioEnabled(m_audioEnabled);
+    setAudioEnabled(m_sound.isEnabled());
 
     m_background->installEventFilter(this);
     positionOverlays();
 
     connect(m_shopButton, &QAbstractButton::clicked, this, [this] { m_navigator->goTo(Screen::Shop); });
-    connect(m_soundButton, &QAbstractButton::clicked, this, [this] { setAudioEnabled(!m_audioEnabled); });
+    connect(m_soundButton, &QAbstractButton::clicked, this, [this] { setAudioEnabled(!m_sound.isEnabled()); });
 }
 
 void MainWindow::connectMenu()
@@ -198,9 +198,7 @@ void MainWindow::announce(SnakeLogic::Achievement achievement)
 
 void MainWindow::startRound()
 {
-    m_roundTimer.stop();
-    m_resultTimer.stop();
-    m_pause->hide();
+    resetRoundView();
     m_roundWon = false;
     m_round = SnakeLogic::Factory::createGame(m_state.settings, m_services);
     m_round->addObserver(&m_observer);
@@ -253,6 +251,11 @@ void MainWindow::showResult()
 {
     refreshFromLogic(); // the new balance, high score and unlocks
     m_pause->setResult(m_roundWon, m_round->getScore());
+    showOverlay();
+}
+
+void MainWindow::showOverlay()
+{
     m_pause->raise();
     raiseHud();
     m_pause->show();
@@ -264,11 +267,16 @@ void MainWindow::showRound()
                          stepInterval(m_state.settings.speed));
 }
 
-void MainWindow::leaveRound()
+void MainWindow::resetRoundView()
 {
     m_roundTimer.stop();
     m_resultTimer.stop();
     m_pause->hide();
+}
+
+void MainWindow::leaveRound()
+{
+    resetRoundView();
     if (m_round)
         m_round->abandon();
     m_round.reset();
@@ -306,7 +314,6 @@ void MainWindow::applyColor(ColorKind kind, int color)
 
 void MainWindow::setAudioEnabled(bool enabled)
 {
-    m_audioEnabled = enabled;
     m_sound.setEnabled(enabled);
     m_soundButton->setIcon(enabled ? QStringLiteral(":/icons/sound_on.svg") : QStringLiteral(":/icons/sound_off.svg"));
     m_soundButton->setToolTip(enabled ? tr("Sound on") : tr("Sound off"));
@@ -314,36 +321,31 @@ void MainWindow::setAudioEnabled(bool enabled)
 
 void MainWindow::setPaused(bool paused)
 {
-    // A finished round cannot be paused: its result is about to show.
-    if (paused && m_round && m_round->getState() == SnakeLogic::GameState::GameOver)
+    if (!m_round)
         return;
 
-    if (paused)
+    if (!paused)
     {
-        m_roundTimer.stop();
-        if (m_round)
-            m_round->pause();
-        refreshFromLogic(); // the header of the overlay shows what the round has eaten so far
-        m_pause->setSummary(Catalog::modeName(m_state.settings.mode), Catalog::speedName(m_state.settings.speed),
-                            Catalog::boardSizeName(m_state.settings.board));
-        m_pause->raise();
-        raiseHud();
-        m_pause->show();
-    }
-    else
-    {
-        if (m_round)
-        {
-            m_round->resume();
-            if (m_round->getState() == SnakeLogic::GameState::Running)
-                m_roundTimer.start(stepInterval(m_state.settings.speed));
-        }
+        m_round->resume();
+        if (m_round->getState() == SnakeLogic::GameState::Running)
+            m_roundTimer.start(stepInterval(m_state.settings.speed));
         m_pause->hide();
         m_game->setFocus();
+        return;
     }
+
+    // A finished round cannot be paused: its result is about to show.
+    if (m_round->getState() == SnakeLogic::GameState::GameOver)
+        return;
+
+    m_roundTimer.stop();
+    m_round->pause();
+    refreshFromLogic(); // the header of the overlay shows what the round has eaten so far
+    m_pause->setSummary(Catalog::modeName(m_state.settings.mode), Catalog::speedName(m_state.settings.speed),
+                        Catalog::boardSizeName(m_state.settings.board));
+    showOverlay();
 }
 
-// A running round must not go on while the player is in another window.
 void MainWindow::changeEvent(QEvent* event)
 {
     QMainWindow::changeEvent(event);
@@ -381,7 +383,6 @@ void MainWindow::positionOverlays()
     raiseHud();
 }
 
-// What stays above the pause overlay.
 void MainWindow::raiseHud()
 {
     m_toast->raise();

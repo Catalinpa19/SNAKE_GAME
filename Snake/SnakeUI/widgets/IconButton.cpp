@@ -1,5 +1,7 @@
 #include "widgets/IconButton.h"
 
+#include "widgets/Drawing.h"
+
 #include <QPainter>
 
 namespace
@@ -19,8 +21,5 @@ void IconButton::paintEvent(QPaintEvent*)
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setOpacity(isDown() || underMouse() ? 1.0 : kIdleOpacity);
-
-    QRectF icon(0, 0, kIconSize, kIconSize);
-    icon.moveCenter(QRectF(rect()).center());
-    drawIcon(painter, icon);
+    drawIcon(painter, centeredSquare(QRectF(rect()).center(), kIconSize));
 }

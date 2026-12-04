@@ -2,6 +2,7 @@
 
 #include "app/NumberFormat.h"
 #include "app/Theme.h"
+#include "widgets/Drawing.h"
 
 #include <QPainter>
 #include <QPainterPath>
@@ -56,23 +57,12 @@ void MenuHeaderWidget::paintEvent(QPaintEvent*)
     painter.setClipPath(clip);
 
     painter.fillRect(rect(), Theme::Panel);
-    drawGround(painter);
+const QSize ground((width() + kGroundCell - 1) / kGroundCell, kGroundRows);
+    drawCheckerboard(painter, {0, kGroundTop}, ground, kGroundCell, m_groundLight, m_groundDark);
     m_snake.paint(painter, kSnakeRect);
     m_drumstick.paint(painter, kDrumstickRect);
     m_trophy.paint(painter, kTrophyRect);
     drawScores(painter);
-}
-
-void MenuHeaderWidget::drawGround(QPainter& painter) const
-{
-    for (int row = 0; row < kGroundRows; ++row)
-    {
-        for (int col = 0; col * kGroundCell < width(); ++col)
-        {
-            const QColor& color = (row + col) % 2 == 0 ? m_groundLight : m_groundDark;
-            painter.fillRect(col * kGroundCell, kGroundTop + row * kGroundCell, kGroundCell, kGroundCell, color);
-        }
-    }
 }
 
 void MenuHeaderWidget::drawScores(QPainter& painter) const

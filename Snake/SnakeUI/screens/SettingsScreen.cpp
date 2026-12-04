@@ -25,27 +25,24 @@ SettingsScreen::SettingsScreen(const UiState& state, QWidget* parent)
         counts.append({QStringLiteral("count_%1").arg(count),
                        count == 1 ? tr("1 drumstick") : tr("%1 drumsticks").arg(formatCount(count))});
     }
-    auto* countRow = new OptionRow(counts, kLargeCell, 64, Catalog::fruitCountIndex(state.settings.appleCount), 0, this);
-    connect(countRow, &OptionRow::selected, this, [this](int i) { emit fruitCountSelected(Catalog::kFruitCounts[i]); });
-    addSection(countRow);
+    auto* countRow = addPickRow(counts, 64, Catalog::fruitCountIndex(state.settings.appleCount),
+                                [this](int i) { emit fruitCountSelected(Catalog::kFruitCounts[i]); });
 
     const QList<OptionSpec> speeds{
         {QStringLiteral("speed_slow"), Catalog::speedName(GameSpeed::Slow)},
         {QStringLiteral("speed_normal"), Catalog::speedName(GameSpeed::Normal)},
         {QStringLiteral("speed_fast"), Catalog::speedName(GameSpeed::Fast)},
     };
-    auto* speedRow = new OptionRow(speeds, kLargeCell, 48, static_cast<int>(state.settings.speed), 0, this);
-    connect(speedRow, &OptionRow::selected, this, [this](int i) { emit speedSelected(Catalog::kSpeeds[i]); });
-    addSection(speedRow);
+    auto* speedRow = addPickRow(speeds, 48, static_cast<int>(state.settings.speed),
+                                [this](int i) { emit speedSelected(Catalog::kSpeeds[i]); });
 
     const QList<OptionSpec> sizes{
         {QStringLiteral("size_2x2"), Catalog::boardSizeName(BoardSize::Small)},
         {QStringLiteral("size_3x3"), Catalog::boardSizeName(BoardSize::Medium)},
         {QStringLiteral("size_4x4"), Catalog::boardSizeName(BoardSize::Large)},
     };
-    auto* sizeRow = new OptionRow(sizes, kLargeCell, 48, static_cast<int>(state.settings.board), 0, this);
-    connect(sizeRow, &OptionRow::selected, this, [this](int i) { emit boardSizeSelected(Catalog::kBoardSizes[i]); });
-    addSection(sizeRow);
+    auto* sizeRow = addPickRow(sizes, 48, static_cast<int>(state.settings.board),
+                               [this](int i) { emit boardSizeSelected(Catalog::kBoardSizes[i]); });
 
     m_randomizableRows = {countRow, speedRow, sizeRow};
     for (const ColorKind kind : kColorKinds)
@@ -56,6 +53,15 @@ SettingsScreen::SettingsScreen(const UiState& state, QWidget* parent)
             row->selectRandomUnlocked();
     });
     addBackButton();
+}
+
+OptionRow* SettingsScreen::addPickRow(const QList<OptionSpec>& options, int artBox, int selected,
+                                      const std::function<void(int)>& pick)
+{
+    auto* row = new OptionRow(options, kLargeCell, artBox, selected, 0, this);
+    connect(row, &OptionRow::selected, this, pick);
+    addSection(row);
+    return row;
 }
 
 OptionRow* SettingsScreen::addColorRow(ColorKind kind, const UiState& state)

@@ -1,6 +1,7 @@
 #include "widgets/BoardWidget.h"
 
 #include "app/Theme.h"
+#include "widgets/Drawing.h"
 #include "widgets/GuideWidget.h"
 
 #include <QLineF>
@@ -210,7 +211,6 @@ int BoardWidget::cellSize() const
     return boardRect().width() / m_grid.width();
 }
 
-
 QPointF BoardWidget::center(const QPointF& at) const
 {
     return QPointF(boardRect().topLeft()) + (at + QPointF(0.5, 0.5)) * cellSize();
@@ -237,7 +237,6 @@ void BoardWidget::resizeEvent(QResizeEvent* event)
     updateOverlay();
 }
 
-// The drumsticks pulse only while somebody can see them.
 void BoardWidget::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);
@@ -274,14 +273,7 @@ void BoardWidget::paintEvent(QPaintEvent*)
 
 void BoardWidget::drawGround(QPainter& painter) const
 {
-    const int cell = cellSize();
-    const QPoint origin = boardRect().topLeft();
-    for (int row = 0; row < m_grid.height(); ++row)
-    {
-        for (int column = 0; column < m_grid.width(); ++column)
-            painter.fillRect(QRect(origin + QPoint(column, row) * cell, QSize(cell, cell)),
-                             (row + column) % 2 == 0 ? m_light : m_dark);
-    }
+    drawCheckerboard(painter, boardRect().topLeft(), m_grid, cellSize(), m_light, m_dark);
 }
 
 void BoardWidget::drawDrumsticks(QPainter& painter)
@@ -294,10 +286,7 @@ void BoardWidget::drawDrumsticks(QPainter& painter)
 
 void BoardWidget::drawDrumstick(QPainter& painter, const SnakeLogic::Position& position)
 {
-    const qreal side = cellSize() * m_drumstickSize;
-    QRectF target(0, 0, side, side);
-    target.moveCenter(center(place(position)));
-    m_drumstick.paint(painter, target, ArtScale::Fill);
+    m_drumstick.paint(painter, centeredSquare(center(place(position)), cellSize() * m_drumstickSize), ArtScale::Fill);
 }
 
 // The snake looks away from its neck.
@@ -396,14 +385,14 @@ void BoardWidget::drawBody(QPainter& painter, const std::vector<QPointF>& line) 
 void BoardWidget::drawHead(QPainter& painter, ArtImage& art, const std::vector<QPointF>& line, qreal drop)
 {
     const qreal cell = cellSize();
-    const qreal pixel = cellSize() / kHeadArtBody;
+    const qreal pixel = cell / kHeadArtBody;
     const QPoint forward = heading();
 
     painter.save();
     painter.translate(line.front() + QPointF(0, drop));
     painter.rotate(forward.x() > 0 ? 0 : forward.y() > 0 ? 90 : forward.x() < 0 ? 180 : 270);
     // In a turn the back of the head must not stick out on the other side of the corner.
-    const qreal behind = (line.size() > 1 ? QLineF(line[0], line[1]).length() : cell) + cellSize() / 2;
+    const qreal behind = (line.size() > 1 ? QLineF(line[0], line[1]).length() : cell) + cell / 2;
     painter.setClipRect(QRectF(-behind, -2 * cell, behind + 2 * cell, 4 * cell), Qt::IntersectClip);
     // The head gulps on a bite: it grows and shrinks back during the step.
     if (std::ranges::find(m_swallowed, size_t{0}) != m_swallowed.end())

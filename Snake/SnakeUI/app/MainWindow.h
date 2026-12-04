@@ -55,8 +55,10 @@ private:
     void advanceRound();
     void showRound();
     void showResult();
+    void showOverlay();
     void announce(SnakeLogic::Achievement achievement);
     void raiseHud();
+    void resetRoundView(); // stops the timers and hides the overlay
     void leaveRound();
     void refreshFromLogic();
     void applyColor(ColorKind kind, int color);
@@ -72,7 +74,6 @@ private:
     bool m_roundWon = false;
     UiState m_state;
     SoundPlayer m_sound;
-    bool m_audioEnabled = true;
     ScreenNavigator* m_navigator = nullptr;
     BackgroundWidget* m_background = nullptr;
     MainMenuScreen* m_menu = nullptr;

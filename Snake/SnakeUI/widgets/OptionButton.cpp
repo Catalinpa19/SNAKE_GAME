@@ -1,6 +1,7 @@
 #include "widgets/OptionButton.h"
 
 #include "app/Theme.h"
+#include "widgets/Drawing.h"
 
 #include <QPainter>
 
@@ -61,15 +62,11 @@ void OptionButton::paintEvent(QPaintEvent*)
     else
         painter.setOpacity(isChecked() || underMouse() ? 1.0 : kIdleOpacity);
 
-    QRectF art(0, 0, m_artBox, m_artBox);
-    art.moveCenter(QRectF(rect()).center());
-    m_art.paint(painter, art);
+    m_art.paint(painter, centeredSquare(QRectF(rect()).center(), m_artBox));
 
     if (m_locked)
     {
         painter.setOpacity(1.0);
-        QRectF lock(0, 0, kLockSize, kLockSize);
-        lock.moveCenter(QRectF(rect()).center());
-        m_lockIcon.render(&painter, lock);
+        m_lockIcon.render(&painter, centeredSquare(QRectF(rect()).center(), kLockSize));
     }
 }

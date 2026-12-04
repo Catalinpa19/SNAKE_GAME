@@ -8,7 +8,6 @@ namespace Theme
 inline const QColor Gold(0xFB, 0xB9, 0x00);
 inline const QColor Cream(0xFF, 0xF3, 0xCF);
 inline const QColor Ink(0x2A, 0x1B, 0x0A);
-inline const QColor TitleShadow(0x4A, 0x34, 0x18);
 
 inline const QColor GroundLight(0xC9, 0xA2, 0x5F);
 inline const QColor GroundDark(0xB9, 0x8F, 0x4C);
@@ -44,11 +43,6 @@ QFrame#divider {
     background: rgba(201, 162, 95, 50);
     min-height: 1px;
     max-height: 1px;
-}
-QLabel#panelTitle {
-    color: #FBB900;
-    font-size: 22px;
-    font-weight: 600;
 }
 QLabel#panelText {
     color: #FFF3CF;

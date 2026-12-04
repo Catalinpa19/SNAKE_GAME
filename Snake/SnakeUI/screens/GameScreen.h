@@ -24,11 +24,11 @@ public:
     void reset();
     void setScore(int drumsticks);
     void setBoardSize(const QSize& cells); // columns x rows
-    void showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs = 0); // see BoardWidget
+    void showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs = 0); // 0 shows it at once
     void setGuideVisible(bool visible);
     void setGroundColors(const QColor& light, const QColor& dark);
     void setSnakeColor(const QColor& color);
-    void playTurnSound(SnakeLogic::Direction direction); // for the directions the snake really takes
+    void playTurnSound(SnakeLogic::Direction direction);
 
 signals:
     void directionRequested(SnakeLogic::Direction direction);

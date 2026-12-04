@@ -18,7 +18,6 @@ protected:
     void paintEvent(QPaintEvent* event) override;
 
 private:
-    void drawGround(QPainter& painter) const;
     void drawScores(QPainter& painter) const;
 
     ArtImage m_snake{QStringLiteral("snake_menu")};

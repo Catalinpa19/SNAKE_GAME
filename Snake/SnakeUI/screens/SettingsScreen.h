@@ -5,8 +5,11 @@
 
 #include <QList>
 
+#include <functional>
+
 struct UiState;
 class OptionRow;
+struct OptionSpec;
 
 class SettingsScreen : public PanelScreen
 {
@@ -25,6 +28,8 @@ signals:
     void colorSelected(ColorKind kind, int color);
 
 private:
+    OptionRow* addPickRow(const QList<OptionSpec>& options, int artBox, int selected,
+                          const std::function<void(int)>& pick);
     OptionRow* addColorRow(ColorKind kind, const UiState& state);
 
     std::array<OptionRow*, kColorKinds.size()> m_colorRows{};

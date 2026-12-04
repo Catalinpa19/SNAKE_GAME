@@ -17,12 +17,12 @@ enum class Sound
     Win
 };
 
-// Eat, Hurt and Win follow what QtGameObserver reports; the four direction sounds follow the keys in GameScreen.
 class SoundPlayer : public QObject
 {
 public:
     explicit SoundPlayer(QObject* parent = nullptr);
 
+    bool isEnabled() const { return m_enabled; }
     void setEnabled(bool enabled);
     void play(Sound sound);
 

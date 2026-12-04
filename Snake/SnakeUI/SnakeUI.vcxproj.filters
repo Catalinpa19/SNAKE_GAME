@@ -62,6 +62,7 @@
     <ClInclude Include="widgets\BackgroundWidget.h"><Filter>widgets</Filter></ClInclude>
     <ClCompile Include="widgets\BoardWidget.cpp"><Filter>widgets</Filter></ClCompile>
     <ClInclude Include="widgets\BoardWidget.h"><Filter>widgets</Filter></ClInclude>
+    <ClInclude Include="widgets\Drawing.h"><Filter>widgets</Filter></ClInclude>
     <ClInclude Include="widgets\Divider.h"><Filter>widgets</Filter></ClInclude>
     <ClCompile Include="widgets\GuideWidget.cpp"><Filter>widgets</Filter></ClCompile>
     <ClInclude Include="widgets\GuideWidget.h"><Filter>widgets</Filter></ClInclude>

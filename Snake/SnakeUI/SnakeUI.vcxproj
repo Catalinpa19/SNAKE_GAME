@@ -148,6 +148,7 @@
     <ClCompile Include="widgets\BoardWidget.cpp" />
     <ClInclude Include="widgets\BoardWidget.h" />
     <ClInclude Include="widgets\Divider.h" />
+    <ClInclude Include="widgets\Drawing.h" />
     <ClCompile Include="widgets\GuideWidget.cpp" />
     <ClInclude Include="widgets\GuideWidget.h" />
     <ClCompile Include="widgets\HudButton.cpp" />

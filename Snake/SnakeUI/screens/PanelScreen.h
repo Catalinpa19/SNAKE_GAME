@@ -17,8 +17,6 @@ signals:
     void backRequested();
 
 protected:
-    QVBoxLayout* panelLayout() const { return m_panelLayout; }
-
     // Adds the widget to the panel, separated from the previous one by a divider.
     void addSection(QWidget* section);
     MenuButton* addButton(const QString& text, const QString& iconPath);

@@ -1,6 +1,7 @@
 #include "widgets/HudButton.h"
 
 #include "app/Theme.h"
+#include "widgets/Drawing.h"
 
 #include <QPainter>
 
@@ -20,8 +21,5 @@ void HudButton::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
     drawFrame(painter, isDown() ? Theme::HudPressed : underMouse() ? Theme::HudHover : Theme::Panel, Theme::Gold);
-
-    QRectF icon(0, 0, kIconSize, kIconSize);
-    icon.moveCenter(QRectF(rect()).center());
-    drawIcon(painter, icon);
+    drawIcon(painter, centeredSquare(QRectF(rect()).center(), kIconSize));
 }

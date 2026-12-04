@@ -44,78 +44,28 @@ Eat the drumsticks and avoid the walls and your own body. You win a round by fil
 
 ## Architecture
 
-The solution has three projects:
+| Project | Role |
+|---|---|
+| `SnakeLogic` | game rules, progress and saving, in standard C++ |
+| `SnakeUI` | screens, drawing, input and sounds, in Qt 6 |
+| `SnakeTests` | GoogleTest and GoogleMock tests |
 
-| Project | Type | Contents |
-|---|---|---|
-| `SnakeLogic` | static library, standard C++ only | game rules, progress, colors, achievements and saving |
-| `SnakeUI` | Qt 6 Widgets application | screens, drawing, input, sounds |
-| `SnakeTests` | console application | GoogleTest and GoogleMock tests |
-
-`SnakeUI` includes only `SnakeLogic/api`, which holds interfaces, enums and plain structures. The logic knows
-nothing about Qt or real time: the UI drives it with a timer and tells it where to save.
-
-```text
-Snake/
-├── SnakeLogic/
-│   ├── api/          public interfaces, enums and types
-│   └── src/Game/     private implementations
-├── SnakeUI/
-│   ├── adapters/     QtGameObserver: logic notifications as Qt signals
-│   ├── app/          MainWindow, navigation, catalog, sounds
-│   ├── screens/      menu, settings, shop, achievements, game, pause
-│   ├── widgets/      board, buttons, lists, notification
-│   └── resources/    pixel art, icons and sounds
-└── SnakeTests/       tests, grouped like the UI folders
-```
+The UI talks to the logic only through the interfaces in `SnakeLogic/api`.
 
 ## Design patterns
 
-### Observer
+- **Observer:** the game and the achievements announce what happens, and the progress, the achievements and
+  the UI listen.
+- **Strategy and Registry:** every game mode is a separate class, so new modes can be added easily.
+- **Factory:** creates the services and the rounds, hiding how they are implemented.
 
-The game and the achievement service are the subjects. Whoever implements `IGameObserver` is told what
-happens, without the subjects knowing who listens.
+## Requirements
 
-```mermaid
-flowchart LR
-    Game -->|apple eaten, game over, game won| Progress[ProgressService]
-    Game -->|apple eaten, game over, game won| Achievements[AchievementService]
-    Game -->|apple eaten, score, game over| Observer[QtGameObserver]
-    Achievements -->|achievement unlocked| Observer
-    Observer -->|Qt signals| Window[MainWindow]
-```
-
-### Strategy and Registry
-
-A game mode implements `IGameMode` (collisions, where food appears, what happens on every step) and is created
-through `GameModeRegistry`, so a new mode does not change the `Game` class.
-
-### Factory
-
-`Factory` creates the services and the rounds and hands out interfaces, keeping the implementations private.
-
-## Building
-
-Requirements:
-
-- Windows x64 and Visual Studio 2026 with the C++ desktop workload (toolset `v145`);
-- Qt **6.12.0** `msvc2022_64`, installed in `C:\Qt\6.12.0\msvc2022_64`, with the *Qt Multimedia* and *Qt SVG*
-  modules;
-- the **Qt Visual Studio Tools** extension.
-
-Steps:
-
-1. Open `Snake/Snake.slnx`.
-2. Right-click the solution and choose **Restore NuGet Packages** (GoogleTest and GoogleMock).
-3. Select the `x64` platform, set `SnakeUI` as the startup project and press **F5**.
-
-To run the tests, set `SnakeTests` as the startup project and run it.
-
-When starting the executable outside Visual Studio, add Qt to the path first:
-
-```powershell
-$env:PATH="C:\Qt\6.12.0\msvc2022_64\bin;$env:PATH"; .\Snake\x64\Debug\SnakeUI.exe
-```
+- Windows x64
+- Visual Studio 2026 with the C++ desktop workload
+- Qt 6.12.0 `msvc2022_64` in `C:\Qt\6.12.0\msvc2022_64`, with the Qt Multimedia and Qt SVG modules
+- Qt Visual Studio Tools extension
+- GoogleTest and GoogleMock, restored through NuGet
 
 ## Saved progress
 

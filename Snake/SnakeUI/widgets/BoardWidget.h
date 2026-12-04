@@ -39,6 +39,8 @@ public:
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
 
 private:
     // The three looks of the head, each with the black outline used for its shadow.
@@ -74,6 +76,8 @@ private:
     bool m_dead = false;
     QVariantAnimation m_step;
     qreal m_progress = 1.0; // how far the snake is on its way to the last snapshot
+    QVariantAnimation m_pulse;
+    qreal m_drumstickSize = 1.0; // in cells, changed by the pulse
     QColor m_light;
     QColor m_dark;
     QColor m_snake;

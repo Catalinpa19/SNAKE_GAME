@@ -24,6 +24,8 @@ constexpr qreal kShadowOpacity = 0.11;
 constexpr int kTailDarkening = 16;  // percent, how much darker the tail is than the head
 constexpr qreal kShadeStep = 0.25;  // length of one shade of the body, in cells
 constexpr qreal kBiteEnd = 0.6;     // part of a step after which the eaten drumstick is gone
+constexpr qreal kPulsePeak = 1.2;   // size of a drumstick at the top of its pulse, in cells
+constexpr int kPulseMs = 900;       // one pulse, from the size of a cell to the peak and back
 constexpr size_t kDigestSteps = 4;  // steps until a swallowed drumstick is digested
 constexpr qreal kBulge = 0.4;       // how much wider than the body a fresh bite makes it
 constexpr qreal kGulp = 0.15;       // how much the head grows on a bite
@@ -96,6 +98,17 @@ BoardWidget::BoardWidget(QWidget* parent)
     m_step.setEndValue(1.0);
     connect(&m_step, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
         m_progress = value.toReal();
+        update();
+    });
+
+    m_pulse.setDuration(kPulseMs);
+    m_pulse.setStartValue(1.0);
+    m_pulse.setKeyValueAt(0.5, kPulsePeak);
+    m_pulse.setEndValue(1.0);
+    m_pulse.setEasingCurve(QEasingCurve::InOutSine);
+    m_pulse.setLoopCount(-1);
+    connect(&m_pulse, &QVariantAnimation::valueChanged, this, [this](const QVariant& size) {
+        m_drumstickSize = size.toReal();
         update();
     });
 
@@ -224,6 +237,19 @@ void BoardWidget::resizeEvent(QResizeEvent* event)
     updateOverlay();
 }
 
+// The drumsticks pulse only while somebody can see them.
+void BoardWidget::showEvent(QShowEvent* event)
+{
+    QWidget::showEvent(event);
+    m_pulse.start();
+}
+
+void BoardWidget::hideEvent(QHideEvent* event)
+{
+    QWidget::hideEvent(event);
+    m_pulse.stop();
+}
+
 void BoardWidget::updateOverlay()
 {
     const QRect board = boardRect();
@@ -268,8 +294,7 @@ void BoardWidget::drawDrumsticks(QPainter& painter)
 
 void BoardWidget::drawDrumstick(QPainter& painter, const SnakeLogic::Position& position)
 {
-    // A little larger than the cell, to match the size of the snake.
-    const qreal side = cellSize() * 1.2;
+    const qreal side = cellSize() * m_drumstickSize;
     QRectF target(0, 0, side, side);
     target.moveCenter(center(place(position)));
     m_drumstick.paint(painter, target, ArtScale::Fill);

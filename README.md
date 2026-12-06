@@ -52,6 +52,17 @@ Eat the drumsticks and avoid the walls and your own body. You win a round by fil
 
 The UI talks to the logic only through the interfaces in `SnakeLogic/api`.
 
+## Diagrams
+
+**Use Case Diagram** ([PDF](docs/uml/UseCaseDiagram.pdf))
+
+<img src="docs/uml/UseCaseDiagram.png" width="800" alt="Use Case Diagram">
+
+**Class Diagram** ([PDF](docs/uml/ClassDiagram.pdf)). Yellow: API enums, green: API interfaces, purple: API
+structures and `Factory`, blue: internal classes of `SnakeLogic/src`.
+
+<img src="docs/uml/ClassDiagram.png" alt="Class Diagram">
+
 ## Design patterns
 
 - **Observer:** the game and the achievements announce what happens, and the progress, the achievements and

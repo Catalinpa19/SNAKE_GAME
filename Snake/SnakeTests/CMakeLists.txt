@@ -12,7 +12,15 @@ set(LOGIC "${CMAKE_CURRENT_SOURCE_DIR}/../SnakeLogic")
 file(GLOB LOGIC_SOURCES CONFIGURE_DEPENDS "${LOGIC}/src/Game/*.cpp")
 add_library(snake_logic STATIC ${LOGIC_SOURCES})
 target_include_directories(snake_logic PUBLIC "${LOGIC}/api" PRIVATE "${LOGIC}/src/Game")
-add_executable(SnakeTests main.cpp logic/GameLogicTests.cpp)
+add_executable(SnakeTests
+    main.cpp
+    logic/BoardLogicTests.cpp
+    logic/SnakeLogicTests.cpp
+    logic/ClassicModeLogicTests.cpp
+    logic/GameLogicTests.cpp
+    logic/GameObserverTests.cpp
+    logic/FactoryLogicTests.cpp
+)
 target_include_directories(SnakeTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(SnakeTests PRIVATE snake_gmock snake_logic)
 if(MSVC)

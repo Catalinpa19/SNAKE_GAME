@@ -51,7 +51,7 @@
       <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\SnakeLogic\api;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\include;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gtest;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gmock;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\SnakeLogic\api;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\include;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gtest;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gmock;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
@@ -67,7 +67,7 @@
       <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\SnakeLogic\api;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\include;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gtest;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gmock;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..;$(ProjectDir)..\SnakeLogic\api;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\include;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gtest;$(ProjectDir)..\packages\gmock.1.11.0\lib\native\src\gmock;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -81,9 +81,13 @@
   </ItemDefinitionGroup>
   <ItemGroup Label="Tests">
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="logic\GameLogicTests.cpp">
-      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
+    <ClCompile Include="logic\BoardLogicTests.cpp" />
+    <ClCompile Include="logic\SnakeLogicTests.cpp" />
+    <ClCompile Include="logic\ClassicModeLogicTests.cpp" />
+    <ClCompile Include="logic\GameLogicTests.cpp" />
+    <ClCompile Include="logic\GameObserverTests.cpp" />
+    <ClCompile Include="logic\FactoryLogicTests.cpp" />
+    <ClInclude Include="logic\GameTestSupport.h" />
   </ItemGroup>
   <ItemGroup Label="Third party">
     <ClCompile Include="..\packages\gmock.1.11.0\lib\native\src\gtest\gtest-all.cc" />

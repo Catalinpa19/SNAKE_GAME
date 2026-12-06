@@ -9,6 +9,12 @@
   <ItemGroup>
     <ClCompile Include="main.cpp"><Filter>Tests</Filter></ClCompile>
     <ClCompile Include="logic\GameLogicTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClCompile Include="logic\BoardLogicTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClCompile Include="logic\SnakeLogicTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClCompile Include="logic\ClassicModeLogicTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClCompile Include="logic\GameObserverTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClCompile Include="logic\FactoryLogicTests.cpp"><Filter>Tests\logic</Filter></ClCompile>
+    <ClInclude Include="logic\GameTestSupport.h"><Filter>Tests\logic</Filter></ClInclude>
     <ClCompile Include="..\packages\gmock.1.11.0\lib\native\src\gtest\gtest-all.cc"><Filter>Third party</Filter></ClCompile>
     <ClCompile Include="..\packages\gmock.1.11.0\lib\native\src\gmock\gmock-all.cc"><Filter>Third party</Filter></ClCompile>
     <None Include="CMakeLists.txt"><Filter>Build files</Filter></None>

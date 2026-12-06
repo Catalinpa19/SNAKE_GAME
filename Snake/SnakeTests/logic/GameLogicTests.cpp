@@ -1,44 +1,18 @@
 #include "Factory.h"
-#include "IGameObserver.h"
-#include "SnakeLogic/src/Game/Board.h"
-#include "SnakeLogic/src/Game/ClassicMode.h"
+#include "GameTestSupport.h"
 #include "SnakeLogic/src/Game/Game.h"
-#include "SnakeLogic/src/Game/Snake.h"
 
 #include <gmock/gmock.h>
 
-#include <array>
 #include <memory>
-#include <stdexcept>
-#include <vector>
 
 namespace
 {
 using namespace SnakeLogic;
 using ::testing::ElementsAre;
 using ::testing::StrictMock;
-
-class MockGameObserver : public IGameObserver
-{
-public:
-    MOCK_METHOD(void, onAppleEaten, (), (override));
-    MOCK_METHOD(void, onScoreChanged, (int), (override));
-    MOCK_METHOD(void, onGameOver, (int), (override));
-    MOCK_METHOD(void, onGameWon, (int), (override));
-};
-
-class FixedAppleMode : public ClassicMode
-{
-public:
-    Position spawnApple(const std::vector<Position>&, int, int) override
-    {
-        return positions.at(nextApple++);
-    }
-
-private:
-    const std::array<Position, 2> positions{{{4, 6}, {0, 0}}};
-    std::size_t nextApple = 0;
-};
+using SnakeTestSupport::FixedAppleMode;
+using SnakeTestSupport::MockGameObserver;
 
 TEST(GameLogicTests, BoardPresetsCenterTheSnake)
 {
@@ -196,194 +170,62 @@ TEST(GameLogicTests, HittingTheBodyEndsTheGame)
     EXPECT_EQ(game->getScore(), 3);
 }
 
-TEST(ClassicModeLogicTests, CanMoveIntoTheVacatingTail)
-{
-    const ClassicMode mode;
-    const std::vector<Position> body{{2, 2}, {2, 1}, {1, 1}, {1, 2}};
-
-    EXPECT_TRUE(mode.isCollision({2, 1}, body, 5, 4));
-    EXPECT_FALSE(mode.isCollision({1, 2}, body, 5, 4));
-    EXPECT_FALSE(mode.isCollision({2, 3}, body, 5, 4));
-}
-
-TEST(ClassicModeLogicTests, ApplesSpawnOnlyInFreeCells)
-{
-    ClassicMode mode;
-    std::vector<Position> occupied{{0, 0}, {0, 1}, {1, 0}};
-    EXPECT_EQ(mode.spawnApple(occupied, 2, 2), (Position{1, 1}));
-
-    occupied.push_back({1, 1});
-    EXPECT_EQ(mode.spawnApple(occupied, 2, 2), (Position{-1, -1}));
-}
-
 TEST(GameLogicTests, NegativeAppleCountSpawnsNoApples)
 {
     const auto game = Factory::createGame({.appleCount = -1}, {});
     EXPECT_TRUE(game->getApples().empty());
 }
 
-TEST(BoardLogicTests, AcceptsCornersAndRejectsPositionsOutside)
+TEST(GameLogicTests, PauseBeforeStartKeepsGameReady)
 {
-    const Board board(5, 3);
-    EXPECT_TRUE(board.isInside(0, 0));
-    EXPECT_TRUE(board.isInside(2, 4));
-    EXPECT_FALSE(board.isInside(-1, 0));
-    EXPECT_FALSE(board.isInside(0, -1));
-    EXPECT_FALSE(board.isInside(3, 0));
-    EXPECT_FALSE(board.isInside(0, 5));
+    const auto game = Factory::createGame({.appleCount = 0}, {});
+    game->pause();
+    EXPECT_EQ(game->getState(), GameState::Ready);
 }
 
-TEST(SnakeLogicTests, RejectsAnEmptyBody)
+TEST(GameLogicTests, ResumeBeforeStartKeepsGameReady)
 {
-    EXPECT_THROW(Snake({}, Direction::Right), std::invalid_argument);
+    const auto game = Factory::createGame({.appleCount = 0}, {});
+    game->resume();
+    EXPECT_EQ(game->getState(), GameState::Ready);
 }
 
-TEST(SnakeLogicTests, SnakeWithOneSegmentCanReverse)
+TEST(GameLogicTests, StartDoesNotResumeAPausedGame)
 {
-    Snake snake({{2, 2}}, Direction::Right);
-    ASSERT_TRUE(snake.changeDirection(Direction::Left));
-    snake.move();
-    EXPECT_THAT(snake.getBody(), ElementsAre(Position{2, 1}));
-}
-
-TEST(SnakeLogicTests, SnakeWithTwoSegmentsCannotReverse)
-{
-    Snake snake({{2, 2}, {2, 1}}, Direction::Right);
-    EXPECT_FALSE(snake.changeDirection(Direction::Left));
-    snake.move();
-    EXPECT_THAT(snake.getBody(), ElementsAre(Position{2, 3}, Position{2, 2}));
-}
-
-TEST(GameObserverTests, ReportsAppleBeforeNewScore)
-{
-    StrictMock<MockGameObserver> observer;
-    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>());
-    game.addObserver(&observer);
-
-    ::testing::InSequence events;
-    EXPECT_CALL(observer, onAppleEaten());
-    EXPECT_CALL(observer, onScoreChanged(1));
-    game.start();
-    game.tick();
-}
-
-TEST(GameObserverTests, RegisteringTwiceStillNotifiesOnce)
-{
-    StrictMock<MockGameObserver> observer;
-    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>());
-    game.addObserver(&observer);
-    game.addObserver(&observer);
-
-    EXPECT_CALL(observer, onAppleEaten());
-    EXPECT_CALL(observer, onScoreChanged(1));
-    game.start();
-    game.tick();
-}
-
-TEST(GameObserverTests, NotifiesAllRegisteredObservers)
-{
-    StrictMock<MockGameObserver> first;
-    StrictMock<MockGameObserver> second;
-    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>());
-    game.addObserver(&first);
-    game.addObserver(&second);
-
-    EXPECT_CALL(first, onAppleEaten());
-    EXPECT_CALL(first, onScoreChanged(1));
-    EXPECT_CALL(second, onAppleEaten());
-    EXPECT_CALL(second, onScoreChanged(1));
-    game.start();
-    game.tick();
-}
-
-TEST(GameObserverTests, RemovedObserverStopsReceivingNotifications)
-{
-    StrictMock<MockGameObserver> removed;
-    StrictMock<MockGameObserver> remaining;
-    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>());
-    game.addObserver(&removed);
-    game.addObserver(&remaining);
-    game.removeObserver(&removed);
-
-    EXPECT_CALL(remaining, onAppleEaten());
-    EXPECT_CALL(remaining, onScoreChanged(1));
-    game.start();
-    game.tick();
-}
-
-TEST(GameObserverTests, IgnoresNullObservers)
-{
-    StrictMock<MockGameObserver> observer;
-    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>());
-    game.addObserver(nullptr);
-    game.addObserver(&observer);
-    game.removeObserver(nullptr);
-
-    EXPECT_CALL(observer, onAppleEaten());
-    EXPECT_CALL(observer, onScoreChanged(1));
-    game.start();
-    game.tick();
-}
-
-TEST(GameObserverTests, ReportsOneWinWhenTheSnakeFillsTheBoard)
-{
-    StrictMock<MockGameObserver> observer;
-    const auto game = Factory::createGame({.board = BoardSize::Small, .appleCount = 90}, {});
+    const auto game = Factory::createGame({.appleCount = 0}, {});
     game->start();
+    game->pause();
+    game->start();
+    EXPECT_EQ(game->getState(), GameState::Paused);
+}
 
-    auto direction = Direction::Right;
-    const auto move = [&](Direction nextDirection, int steps)
-    {
-        if (nextDirection != direction)
-        {
-            EXPECT_TRUE(game->changeDirection(nextDirection));
-            direction = nextDirection;
-        }
-        for (int step = 0; step < steps; ++step)
-        {
-            game->tick();
-        }
-    };
-
-    // Cover the right half of the starting row, then sweep rows 5 and 6.
-    move(Direction::Right, 4);
-    move(Direction::Down, 1);
-    move(Direction::Left, 8);
-    move(Direction::Down, 1);
-    move(Direction::Right, 8);
-
-    // Weave through the bottom two rows, leaving column 0 for the return.
-    move(Direction::Down, 2);
-    for (int column = 8; column >= 1; --column)
-    {
-        move(Direction::Left, 1);
-        move(column % 2 == 0 ? Direction::Up : Direction::Down, 1);
-    }
-    move(Direction::Left, 1);
-    move(Direction::Up, 8);
-
-    // Sweep the top four rows and return to the last free cell in the starting row.
-    move(Direction::Right, 9);
-    move(Direction::Down, 1);
-    move(Direction::Left, 8);
-    move(Direction::Down, 1);
-    move(Direction::Right, 8);
-    move(Direction::Down, 1);
-    move(Direction::Left, 8);
-    move(Direction::Down, 1);
-    ASSERT_EQ(game->getState(), GameState::Running);
-    ASSERT_EQ(game->getScore(), 86);
-    ASSERT_THAT(game->getApples(), ElementsAre(Position{4, 2}));
-
-    game->addObserver(&observer);
-    ::testing::InSequence events;
-    EXPECT_CALL(observer, onAppleEaten());
-    EXPECT_CALL(observer, onScoreChanged(87));
-    EXPECT_CALL(observer, onGameWon(87));
-    move(Direction::Right, 1);
-    EXPECT_EQ(game->getState(), GameState::GameOver);
-    EXPECT_EQ(game->getSnakeBody().size(), 90u);
-    EXPECT_TRUE(game->getApples().empty());
+TEST(GameLogicTests, KeepsQueuedTurnDuringPause)
+{
+    const auto game = Factory::createGame({.board = BoardSize::Small, .appleCount = 0}, {});
+    game->start();
+    ASSERT_TRUE(game->changeDirection(Direction::Up));
+    game->pause();
     game->tick();
+    game->resume();
+    game->tick();
+    EXPECT_EQ(game->getSnakeBody().front(), (Position{3, 5}));
+}
+
+TEST(GameLogicTests, SpawnsTheRequestedNumberOfApples)
+{
+    const auto game = Factory::createGame({.appleCount = 3}, {});
+    EXPECT_EQ(game->getApples().size(), 3u);
+}
+
+TEST(GameLogicTests, RejectsAnAppleOutsideTheBoard)
+{
+    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>(Position{-1, 0}));
+    EXPECT_TRUE(game.getApples().empty());
+}
+
+TEST(GameLogicTests, RejectsAnAppleOnTheSnake)
+{
+    Game game({.board = BoardSize::Small}, {}, std::make_unique<FixedAppleMode>(Position{4, 5}));
+    EXPECT_TRUE(game.getApples().empty());
 }
 }

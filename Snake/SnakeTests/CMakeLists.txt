@@ -20,6 +20,12 @@ add_executable(SnakeTests
     logic/GameLogicTests.cpp
     logic/GameObserverTests.cpp
     logic/FactoryLogicTests.cpp
+    logic/ProfileStoreTests.cpp
+    logic/ProgressServiceTests.cpp
+    logic/SkinServiceTests.cpp
+    logic/AchievementServiceTests.cpp
+    logic/GameModeRegistryTests.cpp
+    logic/ServicesIntegrationTests.cpp
 )
 target_include_directories(SnakeTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(SnakeTests PRIVATE snake_gmock snake_logic)

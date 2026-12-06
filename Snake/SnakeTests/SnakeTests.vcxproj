@@ -87,7 +87,14 @@
     <ClCompile Include="logic\GameLogicTests.cpp" />
     <ClCompile Include="logic\GameObserverTests.cpp" />
     <ClCompile Include="logic\FactoryLogicTests.cpp" />
+    <ClCompile Include="logic\ProfileStoreTests.cpp" />
+    <ClCompile Include="logic\ProgressServiceTests.cpp" />
+    <ClCompile Include="logic\SkinServiceTests.cpp" />
+    <ClCompile Include="logic\AchievementServiceTests.cpp" />
+    <ClCompile Include="logic\GameModeRegistryTests.cpp" />
+    <ClCompile Include="logic\ServicesIntegrationTests.cpp" />
     <ClInclude Include="logic\GameTestSupport.h" />
+    <ClInclude Include="logic\ProfileTestSupport.h" />
   </ItemGroup>
   <ItemGroup Label="Third party">
     <ClCompile Include="..\packages\gmock.1.11.0\lib\native\src\gtest\gtest-all.cc" />

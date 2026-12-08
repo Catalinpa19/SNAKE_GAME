@@ -202,6 +202,8 @@ void MainWindow::startRound()
     m_roundWon = false;
     m_round = SnakeLogic::Factory::createGame(m_state.settings, m_services);
     m_round->addObserver(&m_observer);
+    m_turns.clear();
+    m_heading = headingOf(*m_round);
 
     m_game->setBoardSize({m_round->getBoardWidth(), m_round->getBoardHeight()});
     m_navigator->goTo(Screen::Game);
@@ -221,12 +223,15 @@ void MainWindow::steer(SnakeLogic::Direction direction)
     // The logic refuses a turn it cannot take. Before the first step, the way the snake already looks is
     // not a turn either, but it is what starts the round.
     const bool waiting = state == SnakeLogic::GameState::Ready;
-    if (!m_round->changeDirection(direction) && !(waiting && direction == headingOf(*m_round)))
+    const bool turned = m_round->changeDirection(direction);
+    if (!turned && !(waiting && direction == m_heading))
     {
         if (waiting)
             m_game->setGuideVisible(true);
         return;
     }
+    if (turned)
+        m_turns.push_back(direction);
 
     m_game->playTurnSound(direction);
     if (waiting)
@@ -238,11 +243,18 @@ void MainWindow::steer(SnakeLogic::Direction direction)
 
 void MainWindow::advanceRound()
 {
+    if (!m_turns.empty())
+    {
+        m_heading = m_turns.front();
+        m_turns.pop_front();
+    }
     m_round->tick();
     showRound();
     if (m_round->getState() != SnakeLogic::GameState::GameOver)
         return;
 
+    if (!m_roundWon)
+        m_game->turnHead(m_heading);
     m_roundTimer.stop();
     m_resultTimer.start();
 }

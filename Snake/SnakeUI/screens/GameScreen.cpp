@@ -143,6 +143,11 @@ void GameScreen::setGuideVisible(bool visible)
     m_board->setGuideVisible(visible);
 }
 
+void GameScreen::turnHead(SnakeLogic::Direction direction)
+{
+    m_board->turnHead(direction);
+}
+
 void GameScreen::setGroundColors(const QColor& light, const QColor& dark)
 {
     m_board->setGroundColors(light, dark);

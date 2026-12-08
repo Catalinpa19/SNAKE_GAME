@@ -10,6 +10,7 @@
 #include <QMainWindow>
 #include <QTimer>
 
+#include <deque>
 #include <memory>
 
 class AchievementsScreen;
@@ -72,6 +73,9 @@ private:
     QTimer m_roundTimer;  // drives IGame::tick()
     QTimer m_resultTimer; // leaves the end of a round visible before the result covers it
     bool m_roundWon = false;
+    // The turns the round accepted and has not taken yet, one per step, and the one it took last.
+    std::deque<SnakeLogic::Direction> m_turns;
+    SnakeLogic::Direction m_heading = SnakeLogic::Direction::Right;
     UiState m_state;
     SoundPlayer m_sound;
     ScreenNavigator* m_navigator = nullptr;

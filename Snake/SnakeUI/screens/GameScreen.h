@@ -26,6 +26,7 @@ public:
     void setBoardSize(const QSize& cells); // columns x rows
     void showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs = 0); // 0 shows it at once
     void setGuideVisible(bool visible);
+    void turnHead(SnakeLogic::Direction direction);
     void setGroundColors(const QColor& light, const QColor& dark);
     void setSnakeColor(const QColor& color);
     void playTurnSound(SnakeLogic::Direction direction);

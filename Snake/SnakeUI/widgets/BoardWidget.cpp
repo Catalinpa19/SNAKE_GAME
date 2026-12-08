@@ -137,6 +137,7 @@ void BoardWidget::setGridSize(const QSize& grid)
     m_swallowed.clear();
     m_bitten.reset();
     m_dead = false;
+    m_turnedHead.reset();
     updateGeometry();
     updateOverlay();
     update();
@@ -149,6 +150,7 @@ void BoardWidget::showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int ste
     const bool ate = snapshot.score > m_snapshot.score;
 
     m_bitten.reset();
+    m_turnedHead.reset();
     if (moved)
     {
         m_previousTail = m_snapshot.snakeBody.back();
@@ -172,6 +174,27 @@ void BoardWidget::showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int ste
         m_progress = 0.0;
         m_step.setDuration(stepMs);
         m_step.start();
+    }
+    update();
+}
+
+void BoardWidget::turnHead(SnakeLogic::Direction direction)
+{
+    using SnakeLogic::Direction;
+    switch (direction)
+    {
+    case Direction::Up:
+        m_turnedHead = QPoint(0, -1);
+        break;
+    case Direction::Down:
+        m_turnedHead = QPoint(0, 1);
+        break;
+    case Direction::Left:
+        m_turnedHead = QPoint(-1, 0);
+        break;
+    case Direction::Right:
+        m_turnedHead = QPoint(1, 0);
+        break;
     }
     update();
 }
@@ -289,9 +312,11 @@ void BoardWidget::drawDrumstick(QPainter& painter, const SnakeLogic::Position& p
     m_drumstick.paint(painter, centeredSquare(center(place(position)), cellSize() * m_drumstickSize), ArtScale::Fill);
 }
 
-// The snake looks away from its neck.
+// The snake looks away from its neck, unless it was turned when it crashed.
 QPoint BoardWidget::heading() const
 {
+    if (m_turnedHead)
+        return *m_turnedHead;
     const auto& body = m_snapshot.snakeBody;
     return body.size() < 2 ? QPoint(1, 0) : offset(body[1], body[0]);
 }

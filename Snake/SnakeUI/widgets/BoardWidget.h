@@ -32,6 +32,8 @@ public:
     void setGridSize(const QSize& grid);
     // stepMs is the time the snake has to slide into place, 0 to show it there at once.
     void showSnapshot(const SnakeLogic::GameSnapshot& snapshot, int stepMs = 0);
+    // A snake that crashed did not move, so its body cannot show which way it turned at the end.
+    void turnHead(SnakeLogic::Direction direction);
     void setGroundColors(const QColor& light, const QColor& dark);
     void setSnakeColor(const QColor& color);
     void setGuideVisible(bool visible);
@@ -74,6 +76,7 @@ private:
     std::optional<SnakeLogic::Position> m_bitten;
     std::vector<size_t> m_swallowed; // body index of every drumstick not yet digested
     bool m_dead = false;
+    std::optional<QPoint> m_turnedHead;
     QVariantAnimation m_step;
     qreal m_progress = 1.0; // how far the snake is on its way to the last snapshot
     QVariantAnimation m_pulse;
